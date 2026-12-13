@@ -87,8 +87,10 @@ Feedee B becomes Feeder
 
 Early-turn 9-Count Bruno's Nightmare, Iteration 1  
 ![Late-turn, Iteration 1](<../assets/Brunos, 9-count/early turn/iter_1.png>)
+
 Early-turn 9-Count Bruno's Nightmare, Iteration 2  
 ![Late-turn, Iteration 2](<../assets/Brunos, 9-count/early turn/iter_2.png>)
+
 Early-turn 9-Count Bruno's Nightmare, Iteration 3  
 ![Late-turn, Iteration 3](<../assets/Brunos, 9-count/early turn/iter_3.png>)
 
@@ -152,13 +154,13 @@ In this pattern the feeder is passing on 1, 3, and 5\. The early turn variety is
 ##### Early Turn 7-Count Bruno’s Nightmare
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 1  
-![][image13]
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 1](<../assets/Brunos, 7-count/early turn/iter_1.png>)
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 2  
-![][image14]
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 2](<../assets/Brunos, 7-count/early turn/iter_2.png>)
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 3  
-![][image15]
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 3](<../assets/Brunos, 7-count/early turn/iter_3.png>)
 
 ##### Late Turn 7-Count Bruno’s Nightmare
 
@@ -173,13 +175,13 @@ The counting can be simplified if one thinks of the 7-count consisting of a 4-co
 This pattern is physically doable as the early turn variety only. With the late turn, the runner needs to turn around when they get to the other side of the pattern, thus they are facing the wrong way to receive their 2nd pass. But the early turn version is quite doable because the runner has 4 beats to do the early turn and another 4 beats to cross the pattern.
 
 7-Count, 1 & 2, 5 & 6, Iteration 1  
-![][image16]
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 1](<../assets/Brunos, 7-count, 1-2,5-6/iter_1.png>)
 
 7-Count, 1 & 2, 5 & 6, Iteration 2  
-![][image17]
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 2](<../assets/Brunos, 7-count, 1-2,5-6/iter_2.png>)
 
 7-Count, 1 & 2, 5 & 6, Iteration 3  
-![][image18]
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 3](<../assets/Brunos, 7-count, 1-2,5-6/iter_3.png>)
 
 ### Mental Patterns
 
