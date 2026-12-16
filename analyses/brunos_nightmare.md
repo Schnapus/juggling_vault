@@ -1,4 +1,21 @@
+---
+title: "Bruno's Nightmare"
+type: analysis
+family: brunos_nightmare
+tags: [runaround, feed, moving]
+---
+
 # Bruno’s Nightmare
+
+## Patterns in This Family
+
+| Pattern | Count | Turn |
+|---|---|---|
+| [10-count](../patterns/brunos_nightmare_10_count.md) | 10 | Late |
+| [9-count, late turn (Classic)](../patterns/brunos_nightmare_9_count_late_turn.md) | 9 | Late |
+| [9-count, early turn (Turbo)](../patterns/brunos_nightmare_9_count_early_turn.md) | 9 | Early |
+| [7-count, early turn (1, 3, 5)](../patterns/brunos_nightmare_7_count_early_turn.md) | 7 | Early |
+| [7-count, early turn (1-2, 5-6)](../patterns/brunos_nightmare_7_count_1_2_5_6.md) | 7 | Early |
 
 ## A History
 
@@ -41,12 +58,12 @@ A fundamental technique for the feeder is to pass to where feedee B (AKA the run
 
 The feeder passes away from the runner. An example is if the runner is passing with the right hand and moving to their left. The leading pass from the feeders right is away from the runner's body, reducing the risk of hitting them.
 
-![Nice Lead](<../assets/leading/leading_right_hand_nice.png>)
+![Nice Lead](<../assets/analyses/brunos_nightmare/leading/leading_right_hand_nice.png>)
 #### 2\. The “Nasty” Inside Lead
 
 The feeder is forced to pass into the runner due to the direction that the runner is moving. Example: The runner is passing with the right hand and moving to their right. The leading pass from the feeder is into the body or face of the runner.
 
-![Nice Lead](<../assets/leading/leading_right_hand_nice.png>)
+![Nasty Lead](<../assets/analyses/brunos_nightmare/leading/leading_right_hand_nasty.png>)
 
 ### Symmetric and Asymmetric Bruno Patterns
 
@@ -69,11 +86,11 @@ Feedee B becomes feedee A
 A version of this pattern is animated at the end of this page: \[[International Jugglers' Association](https://www.juggle.org/three-person-runarounds/#:~:text=In%20the%20traffic%20light%20pattern%20each%20person,and%20then%20to%20Brenda%20on%20her%20right.)\]. Here the name of the pattern is, erroneously, 3-count Bruno’s Nightmare. There are actually 3 sets of 3-counts, thus making it 9 counts per iteration.
 
 Late-turn Bruno’s Nightmare, Iteration 1:  
-![Late-turn, Iteration 1](<../assets/Brunos, 9-count/late turn/iter_1.png>)
+![Late-turn, Iteration 1](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_1.png>)
 Late-turn Bruno’s Nightmare, Iteration 2:  
-![Late-turn, Iteration 2](<../assets/Brunos, 9-count/late turn/iter_2.png>)
+![Late-turn, Iteration 2](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_2.png>)
 Late-turn Bruno’s Nightmare, Iteration 3:  
-![Late-turn, Iteration 3](<../assets/Brunos, 9-count/late turn/iter_3.png>)
+![Late-turn, Iteration 3](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_3.png>)
 
 #### The “Turbo” Nine Count
 
@@ -86,13 +103,13 @@ Feedee A becomes Feedee B
 Feedee B becomes Feeder
 
 Early-turn 9-Count Bruno's Nightmare, Iteration 1  
-![Late-turn, Iteration 1](<../assets/Brunos, 9-count/early turn/iter_1.png>)
+![Early-turn, Iteration 1](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_1.png>)
 
 Early-turn 9-Count Bruno's Nightmare, Iteration 2  
-![Late-turn, Iteration 2](<../assets/Brunos, 9-count/early turn/iter_2.png>)
+![Early-turn, Iteration 2](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_2.png>)
 
 Early-turn 9-Count Bruno's Nightmare, Iteration 3  
-![Late-turn, Iteration 3](<../assets/Brunos, 9-count/early turn/iter_3.png>)
+![Early-turn, Iteration 3](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_3.png>)
 
 #### Improvising by Mixing “Classic” and “Turbo”
 
@@ -110,10 +127,10 @@ Since moving straight across the pattern rather than diagonal is now a possibili
 
 The image below shows a runner that chooses to do a late-turn rather than the expected early-turn. Red, who would have been the feeder, is now feedee A. Yellow becomes the new feeder.
 
-![Early Turn to Late Turn](<../assets/Brunos, 9-count/variations/early_turn_to_late_turn.png>)
+![Early Turn to Late Turn](<../assets/analyses/brunos_nightmare/variations/early_turn_to_late_turn.png>)
 
 The image below shows a runner that chooses to do an early-turn rather than the expected late turn. Yellow, who would have been the feeder, is now feedee A. Red becomes the new feeder.  
-![Late Turn to Early Turn](<../assets/Brunos, 9-count/variations/late_turn_to_early_turn.png>)
+![Late Turn to Early Turn](<../assets/analyses/brunos_nightmare/variations/late_turn_to_early_turn.png>)
 
 #### The Button Hook
 
@@ -127,7 +144,7 @@ There are consequences in the next iteration after a button hook is executed. Th
 
 ##### Forward Button Hook
 
-![Late Turn to Early Turn](<../assets/Buttonhooks/forward_buttonhook.png>)
+![Forward Button Hook](<../assets/analyses/brunos_nightmare/buttonhooks/forward_buttonhook.png>)
 
 After a forward buttonhook is completed, the feedee A becomes feedee B and has a choice: either remain facing forward or do an early turn. If they do an early turn, they are in position to do a reverse buttonhook. 
 
@@ -135,7 +152,7 @@ After a forward buttonhook is completed, the feedee A becomes feedee B and has a
 
 The illustration below takes up where the forward buttonhook illustration left off. Feedee A becomes feedee B and performs a reverse buttonhook.
 
-![Late Turn to Early Turn](<../assets/Buttonhooks/reverse_buttonhook.png>)
+![Reverse Button Hook](<../assets/analyses/brunos_nightmare/buttonhooks/reverse_buttonhook.png>)
 
 #### The No-Op
 
@@ -154,13 +171,13 @@ In this pattern the feeder is passing on 1, 3, and 5\. The early turn variety is
 ##### Early Turn 7-Count Bruno’s Nightmare
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 1  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 1](<../assets/Brunos, 7-count/early turn/iter_1.png>)
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_1.png>)
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 2  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 2](<../assets/Brunos, 7-count/early turn/iter_2.png>)
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_2.png>)
 
 Early Turn 7-Count Bruno’s Nightmare, Iteration 3  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 3](<../assets/Brunos, 7-count/early turn/iter_3.png>)
+![Early-turn 7-Count Bruno’s Nightmare, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_3.png>)
 
 ##### Late Turn 7-Count Bruno’s Nightmare
 
@@ -175,13 +192,13 @@ The counting can be simplified if one thinks of the 7-count consisting of a 4-co
 This pattern is physically doable as the early turn variety only. With the late turn, the runner needs to turn around when they get to the other side of the pattern, thus they are facing the wrong way to receive their 2nd pass. But the early turn version is quite doable because the runner has 4 beats to do the early turn and another 4 beats to cross the pattern.
 
 7-Count, 1 & 2, 5 & 6, Iteration 1  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 1](<../assets/Brunos, 7-count, 1-2,5-6/iter_1.png>)
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_1.png>)
 
 7-Count, 1 & 2, 5 & 6, Iteration 2  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 2](<../assets/Brunos, 7-count, 1-2,5-6/iter_2.png>)
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_2.png>)
 
 7-Count, 1 & 2, 5 & 6, Iteration 3  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 3](<../assets/Brunos, 7-count, 1-2,5-6/iter_3.png>)
+![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_3.png>)
 
 ### Mental Patterns
 
