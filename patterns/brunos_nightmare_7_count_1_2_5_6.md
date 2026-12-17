@@ -5,13 +5,12 @@ family: brunos_nightmare
 jugglers: 3
 moving: true
 count: 7
+subcounts: [4, 3]
 feeder_passes: [1, 2, 5, 6]
-feeder_hands: [right, left, right, left]
-turn: early
 physically_doable: true
 aliases: []
 sources: []
-tags: [runaround, feed]
+tags: [runaround, feed, rotating_feeder]
 ---
 
 # Bruno's Nightmare, 7-count, early turn (1-2, 5-6)

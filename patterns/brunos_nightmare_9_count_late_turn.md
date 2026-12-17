@@ -5,14 +5,13 @@ family: brunos_nightmare
 jugglers: 3
 moving: true
 count: 9
+subcounts: [3, 3, 3]
 feeder_passes: [1, 4, 7]
-feeder_hands: [right, left, right]
-turn: late
 physically_doable: true
-aliases: ["Classic 9-count Bruno's Nightmare"]
+aliases: []
 sources:
   - https://www.juggle.org/three-person-runarounds/
-tags: [runaround, feed]
+tags: [runaround, feed, rotating_feeder]
 ---
 
 # Bruno's Nightmare, 9-count, late turn

@@ -27,13 +27,22 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 | `jugglers`          | Number of jugglers                             |
 | `moving`            | `true` if jugglers change position             |
 | `count`             | Length of one iteration in beats               |
+| `subcounts`         | How the count breaks down into smaller counts  |
 | `feeder_passes`     | Beats on which the feeder passes               |
-| `feeder_hands`      | Hand used for each pass in the first iteration |
-| `turn`              | `early` or `late` (moving patterns)            |
 | `physically_doable` | `false` for mental-only patterns               |
 | `aliases`           | Other names for the pattern                    |
 | `sources`           | Reference URLs                                 |
 | `tags`              | Free-form tags                                 |
+
+## Analysis Attributes
+
+| Field    | Description                                                  |
+| -------- | ------------------------------------------------------------ |
+| `title`  | Display name                                                 |
+| `type`   | `analysis`                                                   |
+| `family` | Slug of this family (matches the file name)                  |
+| `parent` | Slug of the broader family this one belongs to, if any       |
+| `tags`   | Free-form tags; include each ancestor family's slug for filtering |
 
 ## Conventions
 
