@@ -11,7 +11,7 @@ physically_doable: true
 aliases: []
 sources:
   - https://www.juggle.org/three-person-runarounds/
-tags: [runaround, feed, rotating_feeder]
+tags: [feed, rotating_feeder]
 ---
 
 # Bruno's Nightmare, 9-count, late turn

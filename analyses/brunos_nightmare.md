@@ -3,7 +3,7 @@ title: "Bruno's Nightmare"
 type: analysis
 family: brunos_nightmare
 parent: rotating_feeder
-tags: [runaround, feed, moving, rotating_feeder]
+tags: [feed, moving, rotating_feeder]
 ---
 
 # Bruno’s Nightmare

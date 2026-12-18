@@ -10,7 +10,7 @@ feeder_passes: [1, 3, 5, 7, 9]
 physically_doable: true
 aliases: [Bruno's Nightmare]
 sources: []
-tags: [runaround, feed, rotating_feeder]
+tags: [feed, rotating_feeder]
 ---
 
 # Bruno's Nightmare, 10-count

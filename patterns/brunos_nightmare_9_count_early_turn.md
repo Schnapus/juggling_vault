@@ -10,7 +10,7 @@ feeder_passes: [1, 4, 7]
 physically_doable: true
 aliases: []
 sources: []
-tags: [runaround, feed, rotating_feeder]
+tags: [feed, rotating_feeder]
 ---
 
 # Bruno's Nightmare, 9-count, early turn
