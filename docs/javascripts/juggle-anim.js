@@ -120,12 +120,49 @@
     ];
   }
 
-  function drawClub(parent) {
-    const club = svg("g", { class: "juggle-anim__club" }, parent);
-    svg("path", { d: "M0,-50 L12,-20 L7,12 L-7,12 L-12,-20 Z" }, club);
-    svg("line", { x1: 0, y1: 12, x2: 0, y2: 42 }, club);
-    svg("circle", { cx: 0, cy: 45, r: 5 }, club);
-    return club;
+  // Club cross-sections as [position along axis, radius, is knob]; the head is at negative positions.
+  const CLUB_SECTIONS = [
+    [-49, 8], [-46, 11.5], [-42, 13.5], [-37, 14.7], [-31, 15], [-25, 14.8], [-19, 13.8], [-13, 12],
+    [-7, 9.8], [-1, 7.5], [5, 5.5], [11, 4.2], [17, 3.7], [23, 3.5], [29, 3.5], [35, 3.5],
+    [40, 6.5, true], [44, 6.5, true], [47, 6, true],
+  ];
+
+  let playerCount = 0;
+
+  function drawShading(root) {
+    const id = `juggle-anim-${++playerCount}`;
+    const defs = svg("defs", {}, root);
+    const gradients = {
+      body: [[0, "#8f8480"], [0.3, "#ffffff"], [0.6, "#ece6e2"], [1, "#7d726e"]],
+      knob: [[0, "#3b2926"], [0.35, "#a07a74"], [1, "#2e201e"]],
+    };
+    for (const [name, stops] of Object.entries(gradients)) {
+      const gradient = svg("linearGradient", { id: `${id}-${name}`, x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+      for (const [offset, color] of stops) svg("stop", { offset, "stop-color": color }, gradient);
+    }
+    return { body: `url(#${id}-body)`, knob: `url(#${id}-knob)` };
+  }
+
+  function drawClub(parent, shade) {
+    const el = svg("g", { class: "juggle-anim__club" }, parent);
+    // Side view of the club, squashed along its axis as it tilts toward the viewer.
+    const side = svg("g", {}, el);
+    svg("path", {
+      d: "M0,-52 C9,-52 15,-42 15,-28 C15,-14 9,-2 4,12 L-4,12 C-9,-2 -15,-14 -15,-28 C-15,-42 -9,-52 0,-52 Z",
+      fill: shade.body,
+    }, side);
+    svg("rect", { x: -3.5, y: 10, width: 7, height: 30, fill: shade.body }, side);
+    svg("path", { class: "juggle-anim__club-band", d: "M-11,-12 Q0,-9 11,-12" }, side);
+    svg("rect", { x: -7, y: 40, width: 14, height: 7, rx: 3, fill: shade.knob }, side);
+    // Cross-sections in both depth orders, so whichever end is nearer the viewer is drawn on top.
+    const orders = [CLUB_SECTIONS, [...CLUB_SECTIONS].reverse()].map((sections) => {
+      const g = svg("g", {}, el);
+      const items = sections.map(([s, r, knob]) => ({
+        s, r, ellipse: svg("ellipse", { cx: 0, rx: r, fill: knob ? shade.knob : shade.body }, g),
+      }));
+      return { g, items };
+    });
+    return { el, side, orders };
   }
 
   function drawJuggler(parent, color) {
@@ -181,7 +218,8 @@
       text: svg("text", { class: "juggle-anim__label" }, root),
       role: null,
     }));
-    const clubs = Array.from({ length: 4 * data.jugglers.length }, () => drawClub(root));
+    const shade = drawShading(root);
+    const clubs = Array.from({ length: 4 * data.jugglers.length }, () => drawClub(root, shade));
 
     const controls = document.createElement("div");
     controls.className = "juggle-anim__controls";
@@ -241,9 +279,18 @@
       const x = start[0] + (end[0] - start[0]) * u;
       const y = start[1] + (end[1] - start[1]) * u;
       const scale = 1 + 0.3 * Math.sin(Math.PI * u);
-      const spin = Math.cos(2 * Math.PI * u);
-      const length = Math.sign(spin || 1) * Math.max(Math.abs(spin), 0.15);
-      club.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale} ${scale * length})`);
+      const along = Math.cos(2 * Math.PI * u);
+      const up = Math.sin(2 * Math.PI * u);
+      club.el.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale})`);
+      club.side.setAttribute("transform", `scale(1 ${along})`);
+      // The head is nearer the viewer when up > 0, so draw the sections from knob to head.
+      const [shown, hidden] = up > 0 ? [club.orders[1], club.orders[0]] : [club.orders[0], club.orders[1]];
+      hidden.g.style.display = "none";
+      shown.g.style.display = "";
+      for (const item of shown.items) {
+        item.ellipse.setAttribute("cy", item.s * along);
+        item.ellipse.setAttribute("ry", item.r * Math.abs(up));
+      }
     }
 
     const poseOf = (name, time) => poseAt(tl.tracks[name], mod(time, tl.length));
@@ -316,7 +363,7 @@
         const club = take();
         if (club) placeHeld(club, fig.name);
       }
-      clubs.forEach((club, k) => (club.style.display = k < used ? "" : "none"));
+      clubs.forEach((club, k) => (club.el.style.display = k < used ? "" : "none"));
 
       const hand = beat % 2 === 0 ? "right" : "left";
       const pass = tl.passes.find((p) => p.t === beat);

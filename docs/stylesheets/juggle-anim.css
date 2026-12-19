@@ -24,19 +24,10 @@
   pointer-events: none;
 }
 
-.juggle-anim__club path {
-  fill: #fff;
+.juggle-anim__club-band {
+  fill: none;
   stroke: #7a5752;
-  stroke-width: 2;
-}
-
-.juggle-anim__club line {
-  stroke: #7a5752;
-  stroke-width: 6;
-}
-
-.juggle-anim__club circle {
-  fill: #7a5752;
+  stroke-width: 3;
 }
 
 .juggle-anim__controls {
