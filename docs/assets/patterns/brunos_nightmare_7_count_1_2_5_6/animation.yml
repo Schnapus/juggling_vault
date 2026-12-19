@@ -1,0 +1,47 @@
+# Animation data for the player on the pattern page (inserted where <!-- animation --> appears).
+# Coordinates match one 400 x 900 diagram panel: x to the right, y down the page.
+# Poses are [x, y, facing]; facing is in degrees: 0 = up the page, 90 = right, 180 = down, 270 = left.
+# Keyframes and passes describe iteration 1 by role; later iterations are derived from next_iteration.
+
+width: 400
+height: 900
+
+jugglers:
+  - {name: Red, color: "#ff2a2a"}
+  - {name: Yellow, color: "#ffd400"}
+  - {name: Green, color: "#55f000"}
+
+role_labels:
+  feeder: Feeder
+  a: Feedee A
+  b: Feedee B
+
+start_roles: {feeder: Red, a: Yellow, b: Green}
+
+next_iteration:
+  roles: {feeder: b, a: feeder, b: a}  # new role: role it comes from
+  mirror: top_bottom                    # none, top_bottom or left_right
+
+keyframes:
+  - beat: 1
+    feeder: [108, 810, 0]
+    a: [103, 100, 180]
+    b: [320, 533, 270]
+  - beat: 2
+    feeder: [108, 810, 11]
+    a: [220, 105, 189]
+    b: [190, 385, 191]
+  - beat: 5
+    feeder: [108, 810, 16]
+    a: [308, 112, 195]
+    b: [100, 110, 179]
+  - beat: 6
+    feeder: [108, 810, 0]
+    a: [303, 92, 195]
+    b: [108, 88, 180]
+
+passes:
+  - {beat: 1, between: [feeder, a]}
+  - {beat: 2, between: [feeder, b]}
+  - {beat: 5, between: [feeder, a]}
+  - {beat: 6, between: [feeder, b]}

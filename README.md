@@ -52,6 +52,7 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 - File and folder names are lowercase with underscores between words, e.g. `brunos_nightmare_9_count_late_turn.md`. The human-readable name goes in `title`.
 - Pattern images go in `assets/patterns/<pattern_slug>/`, where the slug matches the pattern's file name.
 - Use relative links, e.g. `../assets/patterns/<slug>/iter_1.png` or `../analyses/brunos_nightmare.md`.
+- To animate a pattern, add `assets/patterns/<slug>/animation.yml` (see the 7-count 1-2, 5-6 one for the format) and put `<!-- animation -->` in the pattern page where the player should appear.
 
 ## Website
 

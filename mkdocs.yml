@@ -31,6 +31,12 @@ plugins:
   - tags
   - glightbox
 
+extra_css:
+  - stylesheets/juggle-anim.css
+
+extra_javascript:
+  - javascripts/juggle-anim.js
+
 markdown_extensions:
   - admonition
   - attr_list

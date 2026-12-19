@@ -1,0 +1,67 @@
+.juggle-anim {
+  margin: 1em 0;
+}
+
+.juggle-anim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  margin: 0 auto;
+}
+
+.juggle-anim__floor {
+  fill: var(--md-default-bg-color);
+  stroke: var(--md-default-fg-color--lighter);
+  stroke-width: 2;
+}
+
+.juggle-anim__label {
+  font-size: 18px;
+  fill: #111;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.juggle-anim__club path {
+  fill: #fff;
+  stroke: #7a5752;
+  stroke-width: 2;
+}
+
+.juggle-anim__club line {
+  stroke: #7a5752;
+  stroke-width: 6;
+}
+
+.juggle-anim__club circle {
+  fill: #7a5752;
+}
+
+.juggle-anim__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5em;
+}
+
+.juggle-anim__controls button,
+.juggle-anim__controls select {
+  min-height: 44px;
+  padding: 0 0.9em;
+  font: inherit;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2em;
+  cursor: pointer;
+}
+
+.juggle-anim__status {
+  flex-basis: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,12 +1,19 @@
 """MkDocs hook: shows pattern front matter on pattern pages and builds the pattern index."""
 
+import html
+import json
+import logging
 import posixpath
 from pathlib import Path
 
+import yaml
 from mkdocs.utils.meta import get_data
 
 INDEX_PAGE = "patterns/index.md"
 INDEX_MARKER = "<!-- pattern-index -->"
+ANIMATION_MARKER = "<!-- animation -->"
+
+log = logging.getLogger("mkdocs.hooks.pattern_meta")
 
 _patterns = {}  # src_uri -> front matter
 _analyses = {}  # family slug -> (src_uri, title)
@@ -28,8 +35,21 @@ def on_page_markdown(markdown, page, config, files):
     if page.file.src_uri == INDEX_PAGE:
         return markdown.replace(INDEX_MARKER, _pattern_table(page))
     if page.meta.get("type") == "pattern":
+        if ANIMATION_MARKER in markdown:
+            markdown = markdown.replace(ANIMATION_MARKER, _animation(page, config))
         return _insert_after_h1(markdown, _details(page))
     return markdown
+
+
+def _animation(page, config):
+    slug = posixpath.splitext(posixpath.basename(page.file.src_uri))[0]
+    path = Path(config["docs_dir"]) / "assets" / "patterns" / slug / "animation.yml"
+    if not path.exists():
+        log.warning("%s has an animation marker but %s does not exist", page.file.src_uri, path)
+        return ""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data.setdefault("count", page.meta.get("count"))
+    return f'<div class="juggle-anim" data-animation="{html.escape(json.dumps(data))}"></div>'
 
 
 def _rel(page, target_uri):

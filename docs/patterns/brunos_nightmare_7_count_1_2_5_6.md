@@ -19,6 +19,10 @@ The feeder passes on beats 1, 2, 5, and 6: pass-pass-self-self-pass-pass-self. T
 
 Only the early-turn version is physically doable. The runner has 4 beats to turn and another 4 beats to cross the pattern.
 
+## Animation
+
+<!-- animation -->
+
 ## Diagrams
 
 Iteration 1  
