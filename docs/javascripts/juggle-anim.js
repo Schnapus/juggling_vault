@@ -4,8 +4,12 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const HAND_SIDE = 50;
-  const HAND_FORWARD = 55;
-  const FLIGHT_BEATS = 1;
+  const ELBOW_FORWARD = 15;
+  const FOREARM = 40;
+  const ARM_LIFT_DEG = 45;
+  // With 3 clubs each and a throw every beat, a club is in the air for 2 beats and in the hand for 1.
+  const FLIGHT_BEATS = 2;
+  const HELD_OFFSET = 30;
   const SPEEDS = [0.5, 1, 2, 3];
   const EPS = 1e-6;
 
@@ -94,14 +98,25 @@
     ];
   }
 
+  // 0 = forearm level, 1 = fully raised. The right hand throws on even beats, the left on odd beats.
+  function liftAt(t, side) {
+    return (1 + side * Math.cos(Math.PI * t)) / 2;
+  }
+
+  // Seen from above, a raised forearm looks shorter.
+  function handForward(t, side) {
+    return ELBOW_FORWARD + FOREARM * Math.cos((liftAt(t, side) * ARM_LIFT_DEG * Math.PI) / 180);
+  }
+
   // side: 1 = right hand, -1 = left hand.
-  function handAt(pose, side) {
+  function handAt(pose, side, t) {
     const r = (pose[2] * Math.PI) / 180;
     const forward = [Math.sin(r), -Math.cos(r)];
     const right = [Math.cos(r), Math.sin(r)];
+    const reach = handForward(t, side);
     return [
-      pose[0] + right[0] * side * HAND_SIDE + forward[0] * HAND_FORWARD,
-      pose[1] + right[1] * side * HAND_SIDE + forward[1] * HAND_FORWARD,
+      pose[0] + right[0] * side * HAND_SIDE + forward[0] * reach,
+      pose[1] + right[1] * side * HAND_SIDE + forward[1] * reach,
     ];
   }
 
@@ -115,16 +130,33 @@
 
   function drawJuggler(parent, color) {
     const body = svg("g", {}, parent);
-    svg("polyline", {
-      points: `${-HAND_SIDE},${-HAND_FORWARD} -55,-15 -55,0 55,0 55,-15 ${HAND_SIDE},${-HAND_FORWARD}`,
+    const limb = {
       fill: "none",
       stroke: color,
       "stroke-width": 12,
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
-    }, body);
+    };
+    svg("polyline", { ...limb, points: `-55,${-ELBOW_FORWARD} -55,0 55,0 55,${-ELBOW_FORWARD}` }, body);
+    const arms = {};
+    for (const side of [1, -1]) {
+      arms[side] = {
+        forearm: svg("line", { ...limb, x1: 55 * side, y1: -ELBOW_FORWARD, x2: HAND_SIDE * side }, body),
+        hand: svg("circle", { cx: HAND_SIDE * side, fill: color }, body),
+      };
+    }
     svg("circle", { cx: 0, cy: 0, r: 34, fill: color }, body);
-    return body;
+    return { body, arms };
+  }
+
+  function moveArms(arms, t) {
+    for (const side of [1, -1]) {
+      const y = -handForward(t, side);
+      arms[side].forearm.setAttribute("y2", y);
+      arms[side].hand.setAttribute("cy", y);
+      // A raised hand is closer to the viewer, so draw it slightly larger.
+      arms[side].hand.setAttribute("r", 8 + 4 * liftAt(t, side));
+    }
   }
 
   function init(container) {
@@ -145,11 +177,11 @@
 
     const figures = data.jugglers.map((j) => ({
       name: j.name,
-      body: drawJuggler(root, j.color),
+      ...drawJuggler(root, j.color),
       text: svg("text", { class: "juggle-anim__label" }, root),
       role: null,
     }));
-    const clubs = [0, 1, 2, 3].map(() => drawClub(root));
+    const clubs = Array.from({ length: 4 * data.jugglers.length }, () => drawClub(root));
 
     const controls = document.createElement("div");
     controls.className = "juggle-anim__controls";
@@ -204,18 +236,46 @@
       });
     }
 
-    function placeClub(club, pass, from, to, u) {
-      const side = mod(pass.t, 2) === 0 ? 1 : -1;
-      const start = handAt(poseAt(tl.tracks[from], pass.t), side);
-      const end = handAt(poseAt(tl.tracks[to], pass.t + FLIGHT_BEATS), -side);
+    // heading: direction the club's head points; it spins end over end in the vertical plane along it.
+    function placeClub(club, start, end, heading, u) {
       const x = start[0] + (end[0] - start[0]) * u;
       const y = start[1] + (end[1] - start[1]) * u;
-      const heading = (Math.atan2(end[0] - start[0], start[1] - end[1]) * 180) / Math.PI;
       const scale = 1 + 0.3 * Math.sin(Math.PI * u);
-      // Clubs spin end over end in a vertical plane, so from above they only foreshorten along the flight line.
       const spin = Math.cos(2 * Math.PI * u);
       const length = Math.sign(spin || 1) * Math.max(Math.abs(spin), 0.15);
       club.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale} ${scale * length})`);
+    }
+
+    const poseOf = (name, time) => poseAt(tl.tracks[name], mod(time, tl.length));
+    const sideAt = (beat) => (mod(beat, 2) === 0 ? 1 : -1);
+
+    // Centre of a club held by the handle in the given hand.
+    function heldAt(name, side, time) {
+      const pose = poseOf(name, time);
+      const hand = handAt(pose, side, time);
+      const r = (pose[2] * Math.PI) / 180;
+      return [hand[0] + Math.sin(r) * HELD_OFFSET, hand[1] - Math.cos(r) * HELD_OFFSET];
+    }
+
+    function placePass(club, from, to, beat, u) {
+      const side = sideAt(beat);
+      const start = heldAt(from, side, beat);
+      const end = heldAt(to, -side, beat + FLIGHT_BEATS);
+      const heading = (Math.atan2(end[0] - start[0], start[1] - end[1]) * 180) / Math.PI;
+      placeClub(club, start, end, heading, u);
+    }
+
+    function placeSelf(club, name, beat, u) {
+      const side = sideAt(beat);
+      const start = heldAt(name, side, beat);
+      const end = heldAt(name, -side, beat + FLIGHT_BEATS);
+      placeClub(club, start, end, poseOf(name, t)[2], u);
+    }
+
+    // The club caught 2 beats after its throw stays in the hand until that hand throws again.
+    function placeHeld(club, name) {
+      const centre = heldAt(name, sideAt(Math.floor(t + EPS) + 1), t);
+      placeClub(club, centre, centre, poseOf(name, t)[2], 0);
     }
 
     function render() {
@@ -227,18 +287,34 @@
       for (const fig of figures) {
         const [x, y, facing] = poseAt(tl.tracks[fig.name], t);
         fig.body.setAttribute("transform", `translate(${x} ${y}) rotate(${facing})`);
+        moveArms(fig.arms, t);
         fig.text.setAttribute("transform", `translate(${x} ${y})`);
         setLabel(fig, roleOf[fig.name]);
       }
 
       let used = 0;
-      for (const pass of tl.passes) {
-        const u = (t - pass.t) / FLIGHT_BEATS;
-        if (u < 0 || u >= 1) continue;
-        const [j1, j2] = pass.jugglers;
-        for (const [from, to] of [[j1, j2], [j2, j1]]) {
-          if (used < clubs.length) placeClub(clubs[used++], pass, from, to, u);
+      const take = () => (used < clubs.length ? clubs[used++] : null);
+      for (let b = Math.floor(t + EPS) - FLIGHT_BEATS + 1; b <= Math.floor(t + EPS); b++) {
+        const u = (t - b) / FLIGHT_BEATS;
+        const passing = new Set();
+        for (const pass of tl.passes) {
+          if (pass.t !== mod(b, tl.length)) continue;
+          const [j1, j2] = pass.jugglers;
+          for (const [from, to] of [[j1, j2], [j2, j1]]) {
+            const club = take();
+            if (club) placePass(club, from, to, b, u);
+            passing.add(from);
+          }
         }
+        for (const fig of figures) {
+          if (passing.has(fig.name)) continue;
+          const club = take();
+          if (club) placeSelf(club, fig.name, b, u);
+        }
+      }
+      for (const fig of figures) {
+        const club = take();
+        if (club) placeHeld(club, fig.name);
       }
       clubs.forEach((club, k) => (club.style.display = k < used ? "" : "none"));
 
