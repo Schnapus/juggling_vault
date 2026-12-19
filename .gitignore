@@ -8,3 +8,5 @@
 .obsidian/caches/
 .vscode/
 __pycache__/
+site/
+.venv/

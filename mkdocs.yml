@@ -1,0 +1,39 @@
+site_name: Juggling Vault
+site_description: A reference for juggling passing patterns.
+site_url: https://schnapus.github.io/juggling_vault/
+repo_url: https://github.com/Schnapus/juggling_vault
+docs_dir: docs
+
+hooks:
+  - hooks/pattern_meta.py
+
+theme:
+  name: material
+  features:
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+  - tags
+  - glightbox
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true

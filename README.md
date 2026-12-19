@@ -5,12 +5,15 @@ A reference for juggling passing patterns, with one file per pattern and essays 
 ## Layout
 
 ```text
-patterns/     One Markdown file per pattern (flat, no subfolders)
-analyses/     Essays on families of patterns and techniques
-assets/
-  patterns/<pattern_slug>/     Images for a pattern page
-  analyses/<analysis_slug>/    Images used only by an analysis
-templates/    Starting point for new files
+docs/
+  patterns/     One Markdown file per pattern (flat, no subfolders)
+  analyses/     Essays on families of patterns and techniques
+  assets/
+    patterns/<pattern_slug>/     Images for a pattern page
+    analyses/<analysis_slug>/    Images used only by an analysis
+templates/      Starting point for new files
+hooks/          MkDocs build hooks
+mkdocs.yml      Website configuration
 ```
 
 Patterns are grouped by their front-matter attributes, not by folder, so a pattern can be found by any combination of attributes without moving files or breaking links.
@@ -49,3 +52,16 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 - File and folder names are lowercase with underscores between words, e.g. `brunos_nightmare_9_count_late_turn.md`. The human-readable name goes in `title`.
 - Pattern images go in `assets/patterns/<pattern_slug>/`, where the slug matches the pattern's file name.
 - Use relative links, e.g. `../assets/patterns/<slug>/iter_1.png` or `../analyses/brunos_nightmare.md`.
+
+## Website
+
+The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme, and is deployed to GitHub Pages on every push to `main`.
+
+To preview it locally:
+
+```text
+pip install -r requirements.txt
+mkdocs serve
+```
+
+Then open <http://127.0.0.1:8000/>. The pattern index and the details box on each pattern page are generated from front matter by [hooks/pattern_meta.py](hooks/pattern_meta.py).
