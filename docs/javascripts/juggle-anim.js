@@ -12,7 +12,8 @@
   const SELF_ARM = { elbow: 55, angle: 45 };
   // With 3 clubs each and a throw every beat, a club is in the air for 2 beats and in the hand for 1.
   const FLIGHT_BEATS = 2;
-  const HELD_OFFSET = 30;
+  const CLUB_SCALE = 0.75;
+  const HELD_OFFSET = 30 * CLUB_SCALE;
   const SPEEDS = [0.5, 1, 2, 3];
   const EPS = 1e-6;
 
@@ -267,7 +268,7 @@
     function placeClub(club, start, end, heading, u) {
       const x = start[0] + (end[0] - start[0]) * u;
       const y = start[1] + (end[1] - start[1]) * u;
-      const scale = 1 + 0.3 * Math.sin(Math.PI * u);
+      const scale = CLUB_SCALE * (1 + 0.3 * Math.sin(Math.PI * u));
       const along = Math.cos(2 * Math.PI * u);
       const up = Math.sin(2 * Math.PI * u);
       club.el.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale})`);
