@@ -17,6 +17,10 @@ tags: [feed, rotating_feeder]
 
 The feeder passes on beats 1, 3, and 5. The early-turn version is significantly easier than the late-turn version.
 
+## Animation
+
+<!-- animation -->
+
 ## Diagrams
 
 Iteration 1  

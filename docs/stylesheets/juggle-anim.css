@@ -30,6 +30,18 @@
   stroke-width: 3;
 }
 
+.juggle-anim__aim {
+  stroke: var(--md-accent-fg-color);
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.juggle-anim__aim-head {
+  fill: var(--md-accent-fg-color);
+}
+
 .juggle-anim__controls {
   display: flex;
   flex-wrap: wrap;

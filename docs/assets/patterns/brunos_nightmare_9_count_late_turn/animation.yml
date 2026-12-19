@@ -29,8 +29,8 @@ keyframes:
   - beat: 2
     b: [290, 100, 180]  # the runner waits for the beat 1 pass to A before crossing
   - beat: 4
-    feeder: [272, 840, 350]
-    a: [220, 100, 176]
+    feeder: [272, 840, 350]  # moves to the other side and stays there
+    a: [105, 100, 167]  # stays on the side where it starts feeding next iteration
     b: [190, 380, 170]
   - beat: 5
     b: [150, 500, 160]
@@ -38,7 +38,7 @@ keyframes:
     b: [100, 630, 130]
   - beat: 7
     feeder: [275, 820, 3]
-    a: [310, 105, 183]
+    a: [108, 95, 167]
     b: [70, 740, 90]
   - beat: 8
     b: [78, 785, 45]
@@ -47,5 +47,5 @@ keyframes:
 
 passes:
   - {beat: 1, between: [feeder, a]}
-  - {beat: 4, between: [feeder, b]}
+  - {beat: 4, between: [feeder, b], lead: true}
   - {beat: 7, between: [feeder, a]}

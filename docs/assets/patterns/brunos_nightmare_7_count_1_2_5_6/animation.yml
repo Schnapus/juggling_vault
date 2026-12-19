@@ -28,11 +28,11 @@ keyframes:
     a: [103, 100, 180]
     b: [320, 533, 270]
   - beat: 2
-    feeder: [272, 845, 350]
+    feeder: [108, 808, 11]  # back-to-back passes: the feeder only turns, there is no time to step
     a: [220, 105, 189]
     b: [190, 385, 191]
   - beat: 5
-    feeder: [76, 817, 18]
+    feeder: [100, 803, 17]
     a: [308, 112, 195]
     b: [100, 110, 179]
   - beat: 6
@@ -40,8 +40,8 @@ keyframes:
     a: [303, 92, 195]
     b: [108, 88, 180]
 
-passes:
+passes:  # lead: the second juggler keeps moving and the pass goes to where they will be
   - {beat: 1, between: [feeder, a]}
-  - {beat: 2, between: [feeder, b]}
+  - {beat: 2, between: [feeder, b], lead: true}
   - {beat: 5, between: [feeder, a]}
-  - {beat: 6, between: [feeder, b]}
+  - {beat: 6, between: [feeder, b], lead: true}
