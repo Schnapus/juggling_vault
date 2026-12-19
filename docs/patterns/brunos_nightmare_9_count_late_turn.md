@@ -26,6 +26,10 @@ After 3 iterations each juggler has fed once, and the pattern repeats with the f
 - Feedee A becomes the feeder
 - Feedee B becomes feedee A
 
+## Animation
+
+<!-- animation -->
+
 ## Diagrams
 
 Iteration 1  

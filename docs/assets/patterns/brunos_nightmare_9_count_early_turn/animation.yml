@@ -1,0 +1,49 @@
+# Animation data for the player on the pattern page (format described in the 7-count 1-2, 5-6 file).
+
+width: 400
+height: 900
+
+jugglers:
+  - {name: Red, color: "#ff2a2a"}
+  - {name: Yellow, color: "#ffd400"}
+  - {name: Green, color: "#55f000"}
+
+role_labels:
+  feeder: Feeder
+  a: Feedee A
+  b: Feedee B
+
+start_roles: {feeder: Red, a: Yellow, b: Green}
+
+next_iteration:
+  roles: {feeder: b, a: feeder, b: a}  # new role: role it comes from
+  mirror: top_bottom
+
+# Feedee A (beats 8-9) walks toward the middle to become the runner. The runner turns 180 degrees
+# on a curve before crossing (early turn), then walks backwards to become the next feeder.
+keyframes:
+  - beat: 1
+    feeder: [108, 808, 0]
+    a: [103, 100, 180]
+    b: [320, 533, 270]
+  - beat: 2
+    b: [318, 465, 245]
+  - beat: 3
+    b: [270, 408, 205]
+  - beat: 4
+    feeder: [272, 845, 350]
+    a: [220, 100, 176]
+    b: [190, 385, 170]
+  - beat: 7
+    feeder: [80, 815, 18]
+    a: [310, 110, 198]
+    b: [85, 105, 180]
+  - beat: 8
+    a: [318, 195, 218]
+  - beat: 9
+    a: [322, 285, 245]
+
+passes:
+  - {beat: 1, between: [feeder, a]}
+  - {beat: 4, between: [feeder, b]}
+  - {beat: 7, between: [feeder, a]}

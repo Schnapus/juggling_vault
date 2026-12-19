@@ -23,6 +23,10 @@ The "Turbo" 9-count. Counted Right-2-3, Left-2-3, Right-2-3. Feedee B (the runne
 - Feedee A becomes feedee B
 - Feedee B becomes the feeder
 
+## Animation
+
+<!-- animation -->
+
 ## Diagrams
 
 Iteration 1  
