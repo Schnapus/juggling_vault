@@ -3,10 +3,13 @@
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const HAND_SIDE = 50;
+  const SHOULDER = 55;
   const ELBOW_FORWARD = 15;
   const FOREARM = 40;
   const ARM_LIFT_DEG = 45;
+  // Elbow distance from the body's centre line, and forearm angle inward from straight ahead.
+  const PASS_ARM = { elbow: 40, angle: 0 };
+  const SELF_ARM = { elbow: 55, angle: 45 };
   // With 3 clubs each and a throw every beat, a club is in the air for 2 beats and in the hand for 1.
   const FLIGHT_BEATS = 2;
   const HELD_OFFSET = 30;
@@ -103,21 +106,16 @@
     return (1 + side * Math.cos(Math.PI * t)) / 2;
   }
 
-  // Seen from above, a raised forearm looks shorter.
-  function handForward(t, side) {
-    return ELBOW_FORWARD + FOREARM * Math.cos((liftAt(t, side) * ARM_LIFT_DEG * Math.PI) / 180);
+  function toWorld(pose, local) {
+    const r = (pose[2] * Math.PI) / 180;
+    return [
+      pose[0] + local[0] * Math.cos(r) - local[1] * Math.sin(r),
+      pose[1] + local[0] * Math.sin(r) + local[1] * Math.cos(r),
+    ];
   }
 
-  // side: 1 = right hand, -1 = left hand.
-  function handAt(pose, side, t) {
-    const r = (pose[2] * Math.PI) / 180;
-    const forward = [Math.sin(r), -Math.cos(r)];
-    const right = [Math.cos(r), Math.sin(r)];
-    const reach = handForward(t, side);
-    return [
-      pose[0] + right[0] * side * HAND_SIDE + forward[0] * reach,
-      pose[1] + right[1] * side * HAND_SIDE + forward[1] * reach,
-    ];
+  function turnBetween(a, b, u) {
+    return a + (mod(b - a + 180, 360) - 180) * u;
   }
 
   // Club cross-sections as [position along axis, radius, is knob]; the head is at negative positions.
@@ -174,26 +172,17 @@
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
     };
-    svg("polyline", { ...limb, points: `-55,${-ELBOW_FORWARD} -55,0 55,0 55,${-ELBOW_FORWARD}` }, body);
+    svg("line", { ...limb, x1: -SHOULDER, y1: 0, x2: SHOULDER, y2: 0 }, body);
     const arms = {};
     for (const side of [1, -1]) {
       arms[side] = {
-        forearm: svg("line", { ...limb, x1: 55 * side, y1: -ELBOW_FORWARD, x2: HAND_SIDE * side }, body),
-        hand: svg("circle", { cx: HAND_SIDE * side, fill: color }, body),
+        upper: svg("line", { ...limb, x1: SHOULDER * side, y1: 0 }, body),
+        forearm: svg("line", limb, body),
+        hand: svg("circle", { fill: color }, body),
       };
     }
     svg("circle", { cx: 0, cy: 0, r: 34, fill: color }, body);
     return { body, arms };
-  }
-
-  function moveArms(arms, t) {
-    for (const side of [1, -1]) {
-      const y = -handForward(t, side);
-      arms[side].forearm.setAttribute("y2", y);
-      arms[side].hand.setAttribute("cy", y);
-      // A raised hand is closer to the viewer, so draw it slightly larger.
-      arms[side].hand.setAttribute("r", 8 + 4 * liftAt(t, side));
-    }
   }
 
   function init(container) {
@@ -296,12 +285,62 @@
     const poseOf = (name, time) => poseAt(tl.tracks[name], mod(time, tl.length));
     const sideAt = (beat) => (mod(beat, 2) === 0 ? 1 : -1);
 
-    // Centre of a club held by the handle in the given hand.
+    const passBeats = {};
+    for (const j of data.jugglers) passBeats[j.name] = new Set();
+    for (const pass of tl.passes) for (const name of pass.jugglers) passBeats[name].add(pass.t);
+    const armFor = (name, beat) => (passBeats[name].has(mod(beat, tl.length)) ? PASS_ARM : SELF_ARM);
+
+    // The arm swings from where its last throw went to where its next throw will go.
+    function armAt(name, side, time) {
+      let next = Math.ceil(time - EPS);
+      if (sideAt(next) !== side) next++;
+      const from = armFor(name, next - 2);
+      const to = armFor(name, next);
+      const u = (time - next + 2) / 2;
+      const w = u * u * (3 - 2 * u);
+      return {
+        elbow: from.elbow + (to.elbow - from.elbow) * w,
+        angle: from.angle + (to.angle - from.angle) * w,
+      };
+    }
+
+    // Arm geometry in the juggler's own frame: x to the right, negative y straight ahead.
+    function armLocal(name, side, time) {
+      const arm = armAt(name, side, time);
+      const a = (arm.angle * Math.PI) / 180;
+      const dir = [-side * Math.sin(a), -Math.cos(a)];
+      // Seen from above, a raised forearm looks shorter.
+      const reach = FOREARM * Math.cos((liftAt(time, side) * ARM_LIFT_DEG * Math.PI) / 180);
+      const elbow = [side * arm.elbow, -ELBOW_FORWARD];
+      const hand = [elbow[0] + dir[0] * reach, elbow[1] + dir[1] * reach];
+      return { elbow, hand, dir, angle: arm.angle };
+    }
+
+    function moveArms(fig) {
+      for (const side of [1, -1]) {
+        const { elbow, hand } = armLocal(fig.name, side, t);
+        const parts = fig.arms[side];
+        parts.upper.setAttribute("x2", elbow[0]);
+        parts.upper.setAttribute("y2", elbow[1]);
+        parts.forearm.setAttribute("x1", elbow[0]);
+        parts.forearm.setAttribute("y1", elbow[1]);
+        parts.forearm.setAttribute("x2", hand[0]);
+        parts.forearm.setAttribute("y2", hand[1]);
+        parts.hand.setAttribute("cx", hand[0]);
+        parts.hand.setAttribute("cy", hand[1]);
+        // A raised hand is closer to the viewer, so draw it slightly larger.
+        parts.hand.setAttribute("r", 8 + 4 * liftAt(t, side));
+      }
+    }
+
+    // Centre of a club held by the handle, pointing along the forearm.
     function heldAt(name, side, time) {
-      const pose = poseOf(name, time);
-      const hand = handAt(pose, side, time);
-      const r = (pose[2] * Math.PI) / 180;
-      return [hand[0] + Math.sin(r) * HELD_OFFSET, hand[1] - Math.cos(r) * HELD_OFFSET];
+      const { hand, dir } = armLocal(name, side, time);
+      return toWorld(poseOf(name, time), [hand[0] + dir[0] * HELD_OFFSET, hand[1] + dir[1] * HELD_OFFSET]);
+    }
+
+    function heldHeading(name, side, time) {
+      return poseOf(name, time)[2] - side * armAt(name, side, time).angle;
     }
 
     function placePass(club, from, to, beat, u) {
@@ -316,13 +355,15 @@
       const side = sideAt(beat);
       const start = heldAt(name, side, beat);
       const end = heldAt(name, -side, beat + FLIGHT_BEATS);
-      placeClub(club, start, end, poseOf(name, t)[2], u);
+      const heading = turnBetween(heldHeading(name, side, beat), heldHeading(name, -side, beat + FLIGHT_BEATS), u);
+      placeClub(club, start, end, heading, u);
     }
 
     // The club caught 2 beats after its throw stays in the hand until that hand throws again.
     function placeHeld(club, name) {
-      const centre = heldAt(name, sideAt(Math.floor(t + EPS) + 1), t);
-      placeClub(club, centre, centre, poseOf(name, t)[2], 0);
+      const side = sideAt(Math.floor(t + EPS) + 1);
+      const centre = heldAt(name, side, t);
+      placeClub(club, centre, centre, heldHeading(name, side, t), 0);
     }
 
     function render() {
@@ -334,7 +375,7 @@
       for (const fig of figures) {
         const [x, y, facing] = poseAt(tl.tracks[fig.name], t);
         fig.body.setAttribute("transform", `translate(${x} ${y}) rotate(${facing})`);
-        moveArms(fig.arms, t);
+        moveArms(fig);
         fig.text.setAttribute("transform", `translate(${x} ${y})`);
         setLabel(fig, roleOf[fig.name]);
       }
@@ -365,10 +406,7 @@
       }
       clubs.forEach((club, k) => (club.el.style.display = k < used ? "" : "none"));
 
-      const hand = beat % 2 === 0 ? "right" : "left";
-      const pass = tl.passes.find((p) => p.t === beat);
-      let text = `Iteration ${iterationIndex + 1} of ${tl.iterations.length} \u00b7 Beat ${(beat % tl.count) + 1} \u00b7 `;
-      text += pass ? `${label(pass.roles[0])} \u2194 ${label(pass.roles[1])} (${hand} hand)` : "selfs";
+      const text = `Beat ${(beat % tl.count) + 1}, iteration ${iterationIndex + 1}`;
       if (status.textContent !== text) status.textContent = text;
     }
 
