@@ -212,7 +212,10 @@
       const y = start[1] + (end[1] - start[1]) * u;
       const heading = (Math.atan2(end[0] - start[0], start[1] - end[1]) * 180) / Math.PI;
       const scale = 1 + 0.3 * Math.sin(Math.PI * u);
-      club.setAttribute("transform", `translate(${x} ${y}) rotate(${heading + 360 * u}) scale(${scale})`);
+      // Clubs spin end over end in a vertical plane, so from above they only foreshorten along the flight line.
+      const spin = Math.cos(2 * Math.PI * u);
+      const length = Math.sign(spin || 1) * Math.max(Math.abs(spin), 0.15);
+      club.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale} ${scale * length})`);
     }
 
     function render() {
