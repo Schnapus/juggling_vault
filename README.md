@@ -80,6 +80,8 @@ python -m playwright install chromium
 pytest
 ```
 
+On Windows, `run_tests.bat` runs `pytest` with the project's `.venv` and passes on any arguments.
+
 If Chromium can't be downloaded, the tests use Microsoft Edge instead.
 
 A failing test reports the first beat whose frame changed. If the change is intended, or a new pattern has been animated, update the snapshots and commit them:
