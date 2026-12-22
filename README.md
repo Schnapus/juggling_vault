@@ -13,6 +13,7 @@ docs/
     analyses/<analysis_slug>/    Images used only by an analysis
 templates/      Starting point for new files
 hooks/          MkDocs build hooks
+tests/          Tests for the animation player
 mkdocs.yml      Website configuration
 ```
 
@@ -66,3 +67,23 @@ mkdocs serve
 ```
 
 Then open <http://127.0.0.1:8000/>. The pattern index and the details box on each pattern page are generated from front matter by [hooks/pattern_meta.py](hooks/pattern_meta.py).
+
+## Tests
+
+The animation player ([docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)) is tested by playing every pattern's animation in a headless browser and comparing each frame with snapshots stored in `tests/snapshots/`. The tests also run on GitHub before each deploy.
+
+To run them locally:
+
+```text
+pip install -r requirements.txt -r requirements-dev.txt
+python -m playwright install chromium
+pytest
+```
+
+If Chromium can't be downloaded, the tests use Microsoft Edge instead.
+
+A failing test reports the first beat whose frame changed. If the change is intended, or a new pattern has been animated, update the snapshots and commit them:
+
+```text
+pytest --update-snapshots
+```
