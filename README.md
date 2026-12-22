@@ -66,7 +66,11 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Then open <http://127.0.0.1:8000/>. The pattern index and the details box on each pattern page are generated from front matter by [hooks/pattern_meta.py](hooks/pattern_meta.py).
+Then open <http://127.0.0.1:8000/juggling_vault/>. The site rebuilds whenever a file is saved. The pattern index and the details box on each pattern page are generated from front matter by [hooks/pattern_meta.py](hooks/pattern_meta.py).
+
+To view it inside VS Code, run `.venv\Scripts\python -m mkdocs serve` in a VS Code terminal, then run **Simple Browser: Show** from the Command Palette (`Ctrl+Shift+P`) and enter the address above. The page opens in an editor tab, which can be dragged beside the files being edited.
+
+If changes to [docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js) don't show up, the browser may be using an old copy of the script: reload the Simple Browser page, or open the address in a normal browser and press `Ctrl+F5`.
 
 ## Tests
 
