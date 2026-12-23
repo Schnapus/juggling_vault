@@ -21,16 +21,17 @@ next_iteration:
 
 # The runner (b) walks diagonally toward the feeder's side and turns 180 degrees on a curve
 # (late turn), ending up as feedee A in the next iteration.
+# The feeder starts between the feedees and moves aside to make room for the runner.
 keyframes:
   - beat: 1
-    feeder: [108, 808, 0]
-    a: [103, 100, 180]
+    feeder: [196, 805, 353]
+    a: [103, 100, 173]
     b: [290, 100, 180]
   - beat: 2
     b: [290, 100, 180]  # the runner waits for the beat 1 pass to A before crossing
   - beat: 4
-    feeder: [272, 840, 350]  # moves to the other side and stays there
-    a: [105, 100, 167]  # stays on the side where it starts feeding next iteration
+    feeder: [272, 840, 350]  # moves aside for the runner and stays there
+    a: [105, 100, 167]
     b: [190, 380, 170]
   - beat: 5
     b: [150, 500, 160]
@@ -38,7 +39,7 @@ keyframes:
     b: [100, 630, 130]
   - beat: 7
     feeder: [275, 820, 3]
-    a: [108, 95, 167]
+    a: [108, 95, 167]  # then drifts to the middle, where it starts feeding next iteration
     b: [70, 740, 90]
   - beat: 8
     b: [78, 785, 45]
