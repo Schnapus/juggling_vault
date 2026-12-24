@@ -4,7 +4,10 @@
 # Keyframes are by position slot rather than role, all in one frame with the baseline on the left:
 #   p: baseline juggler at the runner's end (top-left)
 #   q: baseline juggler at the other end (bottom-left)
-#   r: the runner, on the right at the top, facing the other end
+#   r: the runner, on the right at the top, facing the other end; in an early turn they are already out
+#      in front of the feeder on beat 1, sideways to them halfway through turning around, so the feeder
+#      can see they are feeding. The next runner has no keyframe after their last catch or pass, so they
+#      walk straight to wherever the next move starts.
 # The runner's style decides the roles: in a late turn the feeder is at the other end, in an early turn
 # the feeder is at the runner's end. Switching style therefore swaps the feeder and feedee A.
 
@@ -68,7 +71,6 @@ improvise:
           r: [88, 785, 40]
         - beat: 9
           p: [108, 92, 180]
-          q: [300, 770, 344]
           r: [103, 800, 0]
 
     - label: Switches to an early turn (straight across)
@@ -80,21 +82,20 @@ improvise:
         - beat: 1
           p: [103, 100, 180]
           q: [108, 808, 0]
-          r: [300, 130, 196]
+          r: [295, 300, 226]
         - beat: 2
-          r: [305, 150, 250]
+          r: [300, 330, 270]
         - beat: 3
-          r: [310, 220, 300]
+          r: [305, 370, 300]
         - beat: 4
-          p: [103, 100, 138]
-          r: [310, 330, 318]
+          p: [103, 100, 147]
+          r: [308, 420, 327]
         - beat: 7
           p: [103, 100, 180]
           r: [305, 620, 339]
         - beat: 9
           p: [108, 92, 180]
           q: [103, 800, 0]
-          r: [300, 770, 344]
 
     - label: Forward button hook
       from: late
@@ -121,7 +122,6 @@ improvise:
           q: [108, 808, 16]
           r: [120, 140, 182]
         - beat: 9
-          p: [300, 130, 196]
           q: [108, 808, 0]
           r: [103, 100, 180]
 
@@ -146,7 +146,6 @@ improvise:
           q: [250, 815, 348]
           r: [290, 150, 185]
         - beat: 9
-          p: [100, 130, 164]
           q: [292, 808, 0]
           r: [297, 100, 180]
 
@@ -159,22 +158,21 @@ improvise:
         - beat: 1
           p: [103, 100, 180]
           q: [108, 808, 0]
-          r: [300, 130, 196]
+          r: [295, 300, 226]
         - beat: 2
-          r: [300, 150, 250]
+          r: [285, 340, 270]
         - beat: 3
-          r: [280, 230, 300]
+          r: [265, 380, 305]
         - beat: 4
-          p: [103, 100, 156]
+          p: [103, 100, 159]
           q: [200, 815, 352]
-          r: [230, 380, 336]
+          r: [230, 430, 339]
         - beat: 7
           p: [103, 100, 164]
           q: [300, 780, 344]
           r: [130, 700, 357]
         - beat: 9
           p: [108, 92, 180]
-          q: [300, 770, 344]
           r: [103, 800, 0]
 
     - label: Switches to a late turn (straight across)
@@ -204,7 +202,6 @@ improvise:
         - beat: 9
           p: [108, 92, 180]
           q: [103, 800, 0]
-          r: [300, 770, 344]
 
     - label: Reverse button hook
       from: early
@@ -217,21 +214,20 @@ improvise:
         - beat: 1
           p: [103, 100, 180]
           q: [108, 808, 0]
-          r: [300, 130, 196]
+          r: [295, 300, 226]
         - beat: 2
-          r: [305, 170, 250]
+          r: [300, 330, 270]
         - beat: 3
-          r: [310, 240, 300]
+          r: [305, 370, 300]
         - beat: 4
-          p: [103, 100, 138]
-          r: [310, 340, 318]
+          p: [103, 100, 147]
+          r: [310, 420, 327]
         - beat: 7
           p: [230, 95, 190]
           q: [108, 808, 10]
           r: [305, 620, 352]
         - beat: 9
           p: [292, 92, 180]
-          q: [100, 770, 16]
           r: [297, 800, 0]
 
     - label: No-op (early turn)
@@ -244,20 +240,18 @@ improvise:
         - beat: 1
           p: [103, 100, 180]
           q: [108, 808, 0]
-          r: [300, 130, 196]
+          r: [295, 300, 226]
         - beat: 2
-          r: [305, 160, 250]
+          r: [295, 310, 270]
         - beat: 3
-          r: [300, 220, 300]
+          r: [292, 320, 300]
         - beat: 4
-          p: [103, 100, 134]
-          r: [290, 280, 314]
+          p: [103, 100, 140]
+          r: [290, 330, 321]
         - beat: 5
-          r: [290, 280, 290]  # stops to catch, so the lead can't go into their body
+          r: [290, 330, 300]  # stops to catch, so the lead can't go into their body
         - beat: 6
           r: [300, 220, 260]
         - beat: 7
           p: [103, 100, 180]
           r: [300, 160, 220]
-        - beat: 9
-          r: [300, 130, 196]
