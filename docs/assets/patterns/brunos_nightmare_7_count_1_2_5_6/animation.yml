@@ -32,13 +32,15 @@ keyframes:
     a: [220, 105, 189]
     b: [190, 385, 191]
   - beat: 5
-    feeder: [100, 803, 17]
+    feeder: [108, 808, 17]
     a: [308, 112, 195]
-    b: [100, 110, 179]
+    b: [105, 115, 180]
   - beat: 6
-    feeder: [100, 803, 1]
-    a: [303, 92, 195]
-    b: [108, 88, 180]
+    feeder: [108, 808, 0]
+    a: [314, 200, 215]  # walks toward the middle, turning early, to become the next runner
+    b: [108, 92, 180]
+  - beat: 7
+    a: [318, 290, 240]
 
 passes:  # lead: the second juggler keeps moving and the pass goes to where they will be
   - {beat: 1, between: [feeder, a]}
