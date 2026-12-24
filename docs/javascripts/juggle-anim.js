@@ -696,12 +696,11 @@
       return figure;
     }
 
-    // Shows iterations until the roles are back where they started (later ones only differ by hand).
+    // Shows the full cycle, marking where the roles are back where they started (the halfway point).
     function drawStills() {
       const first = tl.iterations[0].assign;
       const repeat = tl.iterations.findIndex(
         (it, i) => i > 0 && Object.keys(first).every((r) => it.assign[r] === first[r]));
-      const shown = repeat > 0 ? repeat : tl.iterations.length;
 
       const details = document.createElement("details");
       details.className = "juggle-anim__stills";
@@ -712,7 +711,16 @@
 
       const passes = [...tl.passes].sort((a, b) => a.t - b.t);
       let panel = 0;
-      for (let i = 0; i < shown; i++) {
+      for (let i = 0; i < tl.iterations.length; i++) {
+        if (i === repeat) {
+          const halfway = document.createElement("p");
+          halfway.className = "juggle-anim__halfway";
+          const otherHand = (repeat * tl.count) % 2 === 1;
+          halfway.textContent = otherHand
+            ? "Halfway: everyone is back in their starting role, now passing with the other hand."
+            : "Halfway: everyone is back in their starting role.";
+          details.appendChild(halfway);
+        }
         const title = document.createElement("p");
         title.className = "juggle-anim__iteration-title";
         title.textContent = `Iteration ${i + 1}`;
