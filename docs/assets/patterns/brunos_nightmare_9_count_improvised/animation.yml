@@ -35,8 +35,10 @@ improvise:
 
   # from: the style the runner is in; style: the style of this iteration; ends: the style the runner
   # is in afterwards, if different.
-  # then: how this iteration's end lines up with the next start (new slot: slot it comes from).
-  # The feeder never passes to the same juggler twice in a row, even across iterations.
+  # then: how this iteration's end lines up with the next start (new slot: slot it comes from);
+  # mirror is none, top_bottom, left_right or both (a half-turn).
+  # The feeder never passes to the same juggler twice in a row, even across iterations, and every lead
+  # is a nice outside lead: moves that would break either rule are not chosen.
   moves:
     - label: Late turn
       from: late
@@ -208,9 +210,9 @@ improvise:
       from: early
       style: early
       ends: late
-      then: {mirror: left_right, slots: {p: p, q: q, r: r}}
-      # Backs away from the feeder to catch, then hooks into the feeder's corner and turns to face the
-      # far end; the feeder and feedee A both step across, so the baseline moves to the other side.
+      then: {mirror: both, slots: {p: r, q: p, r: q}}
+      # Backs straight down their own side, facing the feeder, and swaps with feedee A, who becomes the
+      # runner. The feeder steps across, so the baseline moves to the other side. Undoes a forward hook.
       keyframes:
         - beat: 1
           p: [103, 100, 180]
@@ -219,23 +221,18 @@ improvise:
         - beat: 2
           r: [305, 170, 250]
         - beat: 3
-          r: [290, 240, 300]
+          r: [310, 240, 300]
         - beat: 4
-          p: [103, 100, 147]
-          q: [200, 812, 352]
-          r: [250, 330, 327]
-        - beat: 6
-          r: [190, 240, 280]
+          p: [103, 100, 138]
+          r: [310, 340, 318]
         - beat: 7
-          p: [250, 100, 177]
-          q: [292, 808, 357]
-          r: [140, 170, 230]
-        - beat: 8
-          r: [110, 140, 190]
+          p: [230, 95, 190]
+          q: [108, 808, 10]
+          r: [305, 620, 352]
         - beat: 9
-          p: [297, 100, 180]
-          q: [292, 808, 0]
-          r: [100, 130, 164]
+          p: [292, 92, 180]
+          q: [100, 770, 16]
+          r: [297, 800, 0]
 
     - label: No-op (early turn)
       from: early
@@ -255,6 +252,8 @@ improvise:
         - beat: 4
           p: [103, 100, 134]
           r: [290, 280, 314]
+        - beat: 5
+          r: [290, 280, 290]  # stops to catch, so the lead can't go into their body
         - beat: 6
           r: [300, 220, 260]
         - beat: 7

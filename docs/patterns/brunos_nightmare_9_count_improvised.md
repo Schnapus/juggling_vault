@@ -19,10 +19,13 @@ The 9-count with the runner improvising. At the start of every iteration the run
 
 - **Keep the style**: a late turn or an early turn, diagonally across as usual.
 - **Switch style**: an early turn instead of a late turn, or the other way round. This swaps the feeder and feedee A, and the runner goes straight across along their own side instead of diagonally.
-- **Button hook**: a forward button hook from a late turn, a reverse button hook from an early turn.
+- **Button hook**: a forward button hook from a late turn, a reverse button hook from an early turn. In both the feeder stays the same and feedees A and B swap. In the reverse button hook the runner backs straight down their own side and feedee A becomes the runner, while the feeder steps across.
 - **No-op**: the runner catches and returns to where they started. After a late-turn no-op the feeder steps across to the runner's side, so the runner becomes feedee A. After an early-turn no-op the runner turns back to face the far end, which makes it a late turn and changes the feeder.
 
-The feeder never passes to the same juggler twice in a row, even across iterations, so moves that would cause this aren't chosen.
+Two rules limit the choice, so moves that would break them aren't picked:
+
+- The feeder never passes to the same juggler twice in a row, even across iterations.
+- Every lead to the runner is a ["nice" outside lead](../analyses/brunos_nightmare.md#1-the-nice-outside-lead): the runner moves toward the side of the feeder's throwing hand. Which moves allow this depends on the hand the feeder is passing with and which way round the pattern currently is.
 
 The move the runner chose is shown under the animation. A new random sequence is chosen each time the page is loaded.
 

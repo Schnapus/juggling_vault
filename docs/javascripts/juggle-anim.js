@@ -102,8 +102,37 @@
     const key = (s) => `${core(s)}${s.last}`;
     const byBeat = [...data.passes].sort((a, b) => a.beat - b.beat);
     const pair = (s, style, pass) => pass.between.map((role) => s.slots[imp.styles[style][role]]).join(">");
+
+    // Which way each move's runner is moving across the feeder's line of sight on each leading pass, in the
+    // keyframes' own frame: 1 = to the feeder's right, -1 = to the left, 0 = hardly sideways.
+    const leads = data.passes.filter((p) => p.lead);
+    const slotAt = (m, slot, beat) => {
+      const keys = m.keyframes.filter((kf) => kf[slot]);
+      const k = keys.findIndex((kf) => kf.beat > beat);
+      if (k <= 0) return keys[k === 0 ? 0 : keys.length - 1][slot];
+      const [a, b] = [keys[k - 1], keys[k]];
+      const u = (beat - a.beat) / (b.beat - a.beat);
+      return [0, 1].map((i) => a[slot][i] + (b[slot][i] - a[slot][i]) * u);
+    };
+    const sideways = new Map(imp.moves.map((m) => [m, leads.map((p) => {
+      const [feeder, runner] = p.between.map((role) => imp.styles[m.style][role]);
+      const f = slotAt(m, feeder, p.beat);
+      const r = slotAt(m, runner, p.beat);
+      const later = slotAt(m, runner, p.beat + 0.25);
+      const v = [later[0] - r[0], later[1] - r[1]];
+      const d = [r[0] - f[0], r[1] - f[1]];
+      const across = (v[0] * -d[1] + v[1] * d[0]) / Math.hypot(...d);
+      return Math.abs(across) < 0.25 * Math.hypot(...v) ? 0 : Math.sign(across);
+    })]));
+    // A lead must be "nice": the runner moves toward the side of the feeder's throwing hand, so the pass goes
+    // away from their body. A mirrored frame reverses the sideways direction.
+    const nice = (s, m) => leads.every((p, k) => {
+      const dir = sideways.get(m)[k] * (s.tb !== s.lr ? -1 : 1);
+      const rightHand = !s.odd === ((p.beat - 1) % 2 === 0);
+      return dir === 0 || dir === (rightHand ? 1 : -1);
+    });
     // The feeder never passes to the same juggler twice in a row, even across iterations.
-    const allowed = (s, m) => m.from === s.style && pair(s, m.style, byBeat[0]) !== s.last;
+    const allowed = (s, m) => m.from === s.style && pair(s, m.style, byBeat[0]) !== s.last && nice(s, m);
     const options = (s) => imp.moves.filter((m) => allowed(s, m));
     const apply = (s, m) => {
       const slots = {};
@@ -111,23 +140,56 @@
       return {
         slots,
         style: m.ends || m.style,
-        tb: s.tb !== (m.then.mirror === "top_bottom"),
-        lr: s.lr !== (m.then.mirror === "left_right"),
+        tb: s.tb !== ["top_bottom", "both"].includes(m.then.mirror),
+        lr: s.lr !== ["left_right", "both"].includes(m.then.mirror),
         odd: s.odd !== (data.count % 2 === 1),
         last: pair(s, m.style, byBeat[byBeat.length - 1]),
       };
     };
 
-    const steps = [];
-    let state = start;
-    for (let i = 0; i < IMPROV_ITERATIONS; i++) {
-      const list = options(state);
+    // Every state reachable from the start, so the runner never picks a move the loop can't come back from.
+    const graph = new Map([[key(start), { state: start, edges: [] }]]);
+    for (const todo = [start]; todo.length; ) {
+      const s = todo.pop();
+      for (const m of options(s)) {
+        const n = apply(s, m);
+        if (!graph.has(key(n))) {
+          graph.set(key(n), { state: n, edges: [] });
+          todo.push(n);
+        }
+        graph.get(key(s)).edges.push(key(n));
+      }
+    }
+    // The loop closes at a state like the start, after whose last pass the first move is still allowed.
+    const closes = (first) => (s) =>
+      s.last !== null && core(s) === core(start) && s.last !== pair(start, first.style, byBeat[0]);
+    const canClose = (isGoal) => {
+      const good = new Set([...graph.keys()].filter((k) => isGoal(graph.get(k).state)));
+      for (let grew = true; grew; ) {
+        grew = false;
+        for (const [k, node] of graph) {
+          if (!good.has(k) && node.edges.some((e) => good.has(e))) {
+            good.add(k);
+            grew = true;
+          }
+        }
+      }
+      return good;
+    };
+    const firsts = options(start)
+      .map((m) => ({ m, isGoal: closes(m) }))
+      .map((f) => ({ ...f, good: canClose(f.isGoal) }))
+      .filter((f) => f.good.has(key(apply(start, f.m))));
+    const { m: first, isGoal, good } = firsts[Math.floor(random() * firsts.length)];
+
+    const steps = [{ state: start, move: first }];
+    let state = apply(start, first);
+    for (let i = 1; i < IMPROV_ITERATIONS; i++) {
+      const list = options(state).filter((m) => good.has(key(apply(state, m))));
       const move = list[Math.floor(random() * list.length)];
       steps.push({ state, move });
       state = apply(state, move);
     }
-    // Back at the start, with the first move still allowed after the last pass, so the loop is seamless.
-    const isGoal = (s) => core(s) === core(start) && allowed(s, steps[0].move);
     const came = new Map([[key(state), null]]);
     const queue = [state];
     let goal = isGoal(state) ? state : null;
