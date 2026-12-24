@@ -81,6 +81,8 @@ def load_animation(slug):
     data = yaml.safe_load((PATTERNS_DIR / slug / "animation.yml").read_text(encoding="utf-8"))
     _, meta = get_data((DOCS / "patterns" / f"{slug}.md").read_text(encoding="utf-8"))
     data.setdefault("count", meta.get("count"))
+    # Improvised sequences are random; a fixed seed makes them repeatable.
+    data.setdefault("seed", 1)
     return data
 
 
@@ -144,7 +146,10 @@ def test_animation_matches_snapshot(slug, browser, update_snapshots):
 
 @pytest.mark.parametrize("slug", SLUGS)
 def test_stills_match_snapshot(slug, browser, update_snapshots):
-    actual = record_stills(browser, load_animation(slug))
+    data = load_animation(slug)
+    if "improvise" in data:
+        pytest.skip("improvised sequences have no still diagrams")
+    actual = record_stills(browser, data)
     assert actual, "no still diagrams were drawn"
     expected = check_snapshot(SNAPSHOT_DIR / f"{slug}.stills.json", actual, update_snapshots)
     if expected is None:

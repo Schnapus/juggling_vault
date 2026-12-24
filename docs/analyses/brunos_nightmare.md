@@ -15,6 +15,7 @@ tags: [feed, moving, rotating_feeder]
 | [10-count](../patterns/brunos_nightmare_10_count.md) | 10 | Late |
 | [9-count, late turn (Classic)](../patterns/brunos_nightmare_9_count_late_turn.md) | 9 | Late |
 | [9-count, early turn (Turbo)](../patterns/brunos_nightmare_9_count_early_turn.md) | 9 | Early |
+| [9-count, improvised](../patterns/brunos_nightmare_9_count_improvised.md) | 9 | Mixed |
 | [7-count, early turn (1, 3, 5)](../patterns/brunos_nightmare_7_count_early_turn.md) | 7 | Early |
 | [7-count, early turn (1-2, 5-6)](../patterns/brunos_nightmare_7_count_1_2_5_6.md) | 7 | Early |
 
@@ -103,6 +104,8 @@ See the [animation and pass-by-pass diagrams](../patterns/brunos_nightmare_9_cou
 #### Improvising by Mixing “Classic” and “Turbo”
 
 This variation combines the early-turn with the late-turn by allowing the runner to choose to do the other style of turn. For example, if the jugglers are in a position to do a regular late-turn iteration, the runner can instead choose to turn early. Conversely, if the jugglers are set up to do a regular early-turn iteration, the runner can choose to do a late turn instead.
+
+The [improvised 9-count](../patterns/brunos_nightmare_9_count_improvised.md) animates a runner choosing at random between keeping the style, switching style, a button hook and a no-op.
 
 The consequence of the runner choosing to do the other style of turn are as follows:
 

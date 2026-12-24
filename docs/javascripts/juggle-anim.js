@@ -29,6 +29,8 @@
   const BODY_RADIUS = 34;
   const LIMB_WIDTH = 12;
   const MAX_HAND_RADIUS = 12;
+  // Random iterations in an improvised sequence, before the shortest way back to the start.
+  const IMPROV_ITERATIONS = 24;
   // Clear space needed between the figure and the ghost for the movement arrow to be readable.
   const MIN_GAP = 25;
   const MIN_TURN = 30;
@@ -53,6 +55,11 @@
   }
 
   function buildTimeline(data) {
+    return assemble(data, data.improvise ? planImprovisation(data) : planCycle(data));
+  }
+
+  // Fixed patterns: iteration 1 by role, then roles and mirroring change the same way every iteration.
+  function planCycle(data) {
     const count = data.count;
     const roles = Object.keys(data.start_roles);
     const next = data.next_iteration || {};
@@ -63,23 +70,107 @@
     const iterations = [];
     let assign = { ...data.start_roles };
     for (let i = 1; i <= 100; i++) {
-      iterations.push({ assign, mirrored: flip !== "none" && i % 2 === 0 });
+      const mirrored = flip !== "none" && i % 2 === 0;
+      iterations.push({ assign, slots: assign, keyframes: data.keyframes, flips: mirrored ? [flip] : [] });
       const following = {};
       for (const role of roles) following[role] = assign[roleSource[role] || role];
       assign = following;
       const rolesRepeat = roles.every((r) => assign[r] === data.start_roles[r]);
       if (rolesRepeat && (flip === "none" || i % 2 === 0) && (i * count) % 2 === 0) break;
     }
+    return iterations;
+  }
+
+  function seededRandom(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Improvised patterns: each iteration the runner picks one of the moves allowed by the current style.
+  // Keyframes are by position slot; a random run is followed by the shortest way back to the start, so it loops.
+  function planImprovisation(data) {
+    const imp = data.improvise;
+    const random = seededRandom(data.seed ?? Math.floor(Math.random() * 2 ** 32));
+    const start = { slots: imp.start_slots, style: imp.start_style, tb: false, lr: false, odd: false, last: null };
+    const core = (s) => JSON.stringify([s.style, s.tb, s.lr, s.odd, Object.keys(s.slots).sort().map((k) => s.slots[k])]);
+    const key = (s) => `${core(s)}${s.last}`;
+    const byBeat = [...data.passes].sort((a, b) => a.beat - b.beat);
+    const pair = (s, style, pass) => pass.between.map((role) => s.slots[imp.styles[style][role]]).join(">");
+    // The feeder never passes to the same juggler twice in a row, even across iterations.
+    const allowed = (s, m) => m.from === s.style && pair(s, m.style, byBeat[0]) !== s.last;
+    const options = (s) => imp.moves.filter((m) => allowed(s, m));
+    const apply = (s, m) => {
+      const slots = {};
+      for (const [slot, from] of Object.entries(m.then.slots)) slots[slot] = s.slots[from];
+      return {
+        slots,
+        style: m.ends || m.style,
+        tb: s.tb !== (m.then.mirror === "top_bottom"),
+        lr: s.lr !== (m.then.mirror === "left_right"),
+        odd: s.odd !== (data.count % 2 === 1),
+        last: pair(s, m.style, byBeat[byBeat.length - 1]),
+      };
+    };
+
+    const steps = [];
+    let state = start;
+    for (let i = 0; i < IMPROV_ITERATIONS; i++) {
+      const list = options(state);
+      const move = list[Math.floor(random() * list.length)];
+      steps.push({ state, move });
+      state = apply(state, move);
+    }
+    // Back at the start, with the first move still allowed after the last pass, so the loop is seamless.
+    const isGoal = (s) => core(s) === core(start) && allowed(s, steps[0].move);
+    const came = new Map([[key(state), null]]);
+    const queue = [state];
+    let goal = isGoal(state) ? state : null;
+    while (!goal && queue.length) {
+      const s = queue.shift();
+      for (const m of options(s)) {
+        const n = apply(s, m);
+        const k = key(n);
+        if (came.has(k)) continue;
+        came.set(k, { prev: s, move: m });
+        if (isGoal(n)) {
+          goal = n;
+          break;
+        }
+        queue.push(n);
+      }
+    }
+    const tail = [];
+    for (let step = came.get(key(goal)); step; step = came.get(key(step.prev))) tail.unshift({ state: step.prev, move: step.move });
+    steps.push(...tail);
+
+    return steps.map(({ state: s, move }) => ({
+      assign: Object.fromEntries(Object.entries(imp.styles[move.style]).map(([role, slot]) => [role, s.slots[slot]])),
+      slots: s.slots,
+      keyframes: move.keyframes,
+      flips: [s.tb && "top_bottom", s.lr && "left_right"].filter(Boolean),
+      label: move.label,
+    }));
+  }
+
+  // iterations: { assign: role -> juggler, slots: keyframe key -> juggler, keyframes, flips } in order.
+  function assemble(data, iterations) {
+    const count = data.count;
     const length = iterations.length * count;
 
     const tracks = {};
     for (const juggler of data.jugglers) tracks[juggler.name] = [];
     iterations.forEach((it, i) => {
-      for (const kf of data.keyframes) {
-        for (const role of roles) {
-          if (!kf[role]) continue;
-          const pose = it.mirrored ? mirror(kf[role], flip, data.width, data.height) : kf[role];
-          tracks[it.assign[role]].push({ t: i * count + kf.beat - 1, pose });
+      for (const kf of it.keyframes) {
+        for (const [slot, name] of Object.entries(it.slots)) {
+          if (!kf[slot]) continue;
+          const pose = it.flips.reduce((p, f) => mirror(p, f, data.width, data.height), kf[slot]);
+          tracks[name].push({ t: i * count + kf.beat - 1, pose });
         }
       }
     });
@@ -331,6 +422,12 @@
     const status = document.createElement("div");
     status.className = "juggle-anim__status";
     controls.appendChild(status);
+    let moveName = null;
+    if (data.improvise) {
+      moveName = document.createElement("div");
+      moveName.className = "juggle-anim__status";
+      controls.appendChild(moveName);
+    }
 
     function setLabel(fig, role) {
       if (fig.role === role) return;
@@ -576,6 +673,10 @@
 
       const text = `Beat ${(beat % tl.count) + 1}, iteration ${iterationIndex + 1}`;
       if (status.textContent !== text) status.textContent = text;
+      if (moveName) {
+        const move = `Runner: ${tl.iterations[iterationIndex].label}`;
+        if (moveName.textContent !== move) moveName.textContent = move;
+      }
     }
 
     function tick(now) {
@@ -739,7 +840,7 @@
     }
 
     render();
-    drawStills();
+    if (!data.improvise) drawStills();
   }
 
   document.querySelectorAll(".juggle-anim[data-animation]").forEach(init);

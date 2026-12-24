@@ -1,0 +1,37 @@
+---
+title: "Bruno's Nightmare, 9-count, improvised"
+type: pattern
+family: brunos_nightmare
+jugglers: 3
+moving: true
+count: 9
+subcounts: [3, 3, 3]
+feeder_passes: [1, 4, 7]
+physically_doable: true
+aliases: []
+sources: []
+tags: [feed, rotating_feeder, improvisation]
+---
+
+# Bruno's Nightmare, 9-count, improvised
+
+The 9-count with the runner improvising. At the start of every iteration the runner picks one of four moves at random:
+
+- **Keep the style**: a late turn or an early turn, diagonally across as usual.
+- **Switch style**: an early turn instead of a late turn, or the other way round. This swaps the feeder and feedee A, and the runner goes straight across along their own side instead of diagonally.
+- **Button hook**: a forward button hook from a late turn, a reverse button hook from an early turn.
+- **No-op**: the runner catches and returns to where they started. After a late-turn no-op the feeder steps across to the runner's side, so the runner becomes feedee A. After an early-turn no-op the runner turns back to face the far end, which makes it a late turn and changes the feeder.
+
+The feeder never passes to the same juggler twice in a row, even across iterations, so moves that would cause this aren't chosen.
+
+The move the runner chose is shown under the animation. A new random sequence is chosen each time the page is loaded.
+
+## Animation
+
+<!-- animation -->
+
+## See Also
+
+- [Bruno's Nightmare, 9-count, late turn](brunos_nightmare_9_count_late_turn.md)
+- [Bruno's Nightmare, 9-count, early turn](brunos_nightmare_9_count_early_turn.md)
+- [Bruno's Nightmare analysis](../analyses/brunos_nightmare.md#improvising-by-mixing-classic-and-turbo)
