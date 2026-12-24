@@ -718,6 +718,7 @@
         title.textContent = `Iteration ${i + 1}`;
         const grid = document.createElement("div");
         grid.className = "juggle-anim__iteration";
+        grid.style.gridTemplateColumns = `repeat(${data.passes.length}, minmax(0, 1fr))`;
         details.append(title, grid);
         const roleOf = {};
         for (const [role, name] of Object.entries(tl.iterations[i].assign)) roleOf[name] = role;

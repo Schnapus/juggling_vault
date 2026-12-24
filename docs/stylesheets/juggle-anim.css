@@ -84,12 +84,15 @@
 
 .juggle-anim__iteration {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.5em;
+  gap: 0.3em;
 }
 
 .juggle-anim__iteration figure {
   margin: 0;
+}
+
+.juggle-anim__iteration svg {
+  max-height: 60vh;
 }
 
 .juggle-anim__iteration figcaption {
