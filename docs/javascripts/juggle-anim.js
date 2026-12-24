@@ -24,9 +24,13 @@
   const HELD_OFFSET = 30 * CLUB_SCALE;
   const SPEEDS = [0.5, 1, 2, 3];
   const EPS = 1e-6;
-  // Still diagrams: path sampling step (beats), and the smallest move (px) and turn (degrees) worth drawing.
+  // Still diagrams: path sampling step (beats) and the smallest turn (degrees) worth drawing.
   const STILL_STEP = 0.05;
-  const MIN_MOVE = 12;
+  const BODY_RADIUS = 34;
+  const LIMB_WIDTH = 12;
+  const MAX_HAND_RADIUS = 12;
+  // Clear space needed between the figure and the ghost for the movement arrow to be readable.
+  const MIN_GAP = 25;
   const MIN_TURN = 30;
   const TURN_RADIUS = 80;
 
@@ -178,6 +182,14 @@
 
   function turnBetween(a, b, u) {
     return a + (mod(b - a + 180, 360) - 180) * u;
+  }
+
+  function segmentDistance(p, a, b) {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    const u = len2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2)) : 0;
+    return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy);
   }
 
   // Club cross-sections as [position along axis, radius, is knob]; the head is at negative positions.
@@ -588,6 +600,26 @@
 
     const pathData = (points) => "M" + points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L");
 
+    // Distance from a point to the edge of a juggler's drawn figure (body, shoulders, arms, hands).
+    function distanceToFigure(name, time, point) {
+      const p = toLocal(poseOf(name, time), point);
+      const limb = LIMB_WIDTH / 2;
+      let d = Math.min(
+        Math.hypot(p[0], p[1]) - BODY_RADIUS,
+        segmentDistance(p, [-SHOULDER, 0], [SHOULDER, 0]) - limb,
+      );
+      for (const side of [1, -1]) {
+        const { elbow, hand } = armLocal(name, side, time);
+        d = Math.min(
+          d,
+          segmentDistance(p, [side * SHOULDER, 0], elbow) - limb,
+          segmentDistance(p, elbow, hand) - limb,
+          Math.hypot(p[0] - hand[0], p[1] - hand[1]) - MAX_HAND_RADIUS,
+        );
+      }
+      return d;
+    }
+
     // One panel: everyone at the moment of the pass, with their path and turn until the next pass.
     function drawStill(pass, end, roleOf, panel) {
       const figure = document.createElement("figure");
@@ -617,8 +649,9 @@
         for (let s = 0; s <= steps; s++) poses.push(poseOf(j.name, pass.t + ((end - pass.t) * s) / steps));
         const [x0, y0, f0] = poses[0];
         const [x1, y1] = poses[poses.length - 1];
-        if (Math.hypot(x1 - x0, y1 - y0) >= MIN_MOVE) {
-          svg("circle", { class: "juggle-anim__ghost", cx: x1, cy: y1, r: 34, fill: j.color }, still);
+        // While the end position still overlaps the juggler, the ghost and arrow add nothing.
+        if (distanceToFigure(j.name, pass.t, [x1, y1]) >= BODY_RADIUS + MIN_GAP) {
+          svg("circle", { class: "juggle-anim__ghost", cx: x1, cy: y1, r: BODY_RADIUS, fill: j.color }, still);
           svg("path", {
             class: "juggle-anim__move", d: pathData(poses), stroke: j.color, "marker-end": `url(#${id})`,
           }, still);
