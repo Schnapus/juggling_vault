@@ -55,15 +55,26 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 - Use relative links, e.g. `../assets/patterns/<slug>/iter_1.png` or `../analyses/brunos_nightmare.md`.
 - To animate a pattern, add `assets/patterns/<slug>/animation.yml` (see the 7-count 1-2, 5-6 one for the format) and put `<!-- animation -->` in the pattern page where the player should appear.
 
+## Setup
+
+The Python environment lives in `.venv`, which is not in git. To create it after cloning, run this in the repo folder:
+
+```text
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt -r requirements-dev.txt
+.venv\Scripts\python -m playwright install chromium
+```
+
+The last line is only needed for the tests.
+
 ## Website
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme, and is deployed to GitHub Pages on every push to `main`.
 
-To preview it locally:
+To preview it locally (after [Setup](#setup)):
 
 ```text
-pip install -r requirements.txt
-mkdocs serve
+.venv\Scripts\python -m mkdocs serve
 ```
 
 Then open <http://127.0.0.1:8000/juggling_vault/>. The site rebuilds whenever a file is saved. The pattern index and the details box on each pattern page are generated from front matter by [hooks/pattern_meta.py](hooks/pattern_meta.py).
@@ -76,12 +87,10 @@ If changes to [docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)
 
 The animation player ([docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)) is tested by playing every pattern's animation in a headless browser and comparing each frame with snapshots stored in `tests/snapshots/`. The tests also run on GitHub before each deploy.
 
-To run them locally:
+To run them locally (after [Setup](#setup)):
 
 ```text
-pip install -r requirements.txt -r requirements-dev.txt
-python -m playwright install chromium
-pytest
+.venv\Scripts\python -m pytest
 ```
 
 On Windows, `run_tests.bat` runs `pytest` with the project's `.venv` and passes on any arguments.
@@ -91,5 +100,5 @@ If Chromium can't be downloaded, the tests use Microsoft Edge instead.
 A failing test reports the first beat whose frame changed. If the change is intended, or a new pattern has been animated, update the snapshots and commit them:
 
 ```text
-pytest --update-snapshots
+.venv\Scripts\python -m pytest --update-snapshots
 ```
