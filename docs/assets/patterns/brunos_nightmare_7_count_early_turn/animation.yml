@@ -19,27 +19,27 @@ next_iteration:
   roles: {feeder: b, a: feeder, b: a}  # new role: role it comes from
   mirror: top_bottom
 
-# Feedee A (beats 6-7) walks down the left side to become the runner. The runner turns 180 degrees
-# on a curve (beats 1-3), then walks backwards across to become the next feeder.
+# Feeder and feedee A face each other on the baseline (right side). The runner turns 180 degrees
+# on a curve (beats 1-3), then walks backwards to take A's place.
+# A moves off the baseline to the other side, then (beats 6-7) toward the middle to become the runner.
 keyframes:
   - beat: 1
-    feeder: [295, 825, 346]
-    a: [110, 95, 166]  # starts where the previous feeder finished
-    b: [80, 610, 90]
+    feeder: [292, 808, 0]
+    a: [297, 100, 180]
+    b: [80, 533, 90]
   - beat: 2
-    b: [100, 470, 135]
+    b: [100, 455, 130]
   - beat: 3
-    feeder: [140, 848, 8]
-    a: [100, 98, 177]
-    b: [205, 385, 188]
+    feeder: [292, 808, 345]
+    b: [180, 390, 170]
   - beat: 5
-    feeder: [120, 828, 358]
-    a: [95, 100, 178]
-    b: [300, 85, 194]
+    feeder: [292, 808, 344]
+    a: [92, 110, 164]  # moves to the other side to make room for the runner
+    b: [300, 105, 180]
   - beat: 6
-    a: [92, 165, 150]
+    a: [84, 200, 142]
   - beat: 7
-    a: [85, 230, 120]
+    a: [80, 290, 115]
 
 passes:
   - {beat: 1, between: [feeder, a]}
