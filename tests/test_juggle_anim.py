@@ -41,7 +41,7 @@ RECORD_CYCLE = """
     return r === "-0.00" ? "0.00" : r;
   });
   const frame = () => {
-    const lines = [...container.querySelectorAll("svg *")].map((el) => {
+    const lines = [...container.querySelector("svg").querySelectorAll("*")].map((el) => {
       const attrs = [...el.attributes].map((a) => `${a.name}=${a.value}`).join(" ");
       return `${el.tagName} ${attrs} ${el.children.length ? "" : el.textContent}`;
     });
@@ -61,6 +61,20 @@ RECORD_CYCLE = """
 }
 """
 
+# Returns each still diagram as [caption, markup], with numbers rounded to 2 decimals.
+RECORD_STILLS = """
+() => {
+  const round = (text) => text.replace(/-?\\d+(\\.\\d+)?(e-?\\d+)?/g, (n) => {
+    const r = Number(n).toFixed(2);
+    return r === "-0.00" ? "0.00" : r;
+  });
+  return [...document.querySelectorAll(".juggle-anim__stills figure")].map((f) => [
+    f.querySelector("figcaption").textContent,
+    round(f.innerHTML),
+  ]);
+}
+"""
+
 
 def load_animation(slug):
     """Same data the MkDocs hook puts on the page: the count comes from the pattern page unless the YAML sets it."""
@@ -70,14 +84,19 @@ def load_animation(slug):
     return data
 
 
-def record_cycle(browser, data):
+def open_player(browser, data):
     page = browser.new_page()
+    page.set_content(
+        f'<div class="juggle-anim" data-animation="{html.escape(json.dumps(data))}"></div>'
+    )
+    page.add_script_tag(content=FAKE_CLOCK)
+    page.add_script_tag(content=SCRIPT)
+    return page
+
+
+def record_cycle(browser, data):
+    page = open_player(browser, data)
     try:
-        page.set_content(
-            f'<div class="juggle-anim" data-animation="{html.escape(json.dumps(data))}"></div>'
-        )
-        page.add_script_tag(content=FAKE_CLOCK)
-        page.add_script_tag(content=SCRIPT)
         frames = page.evaluate(RECORD_CYCLE, {"step": STEP_BEATS, "maxBeats": MAX_BEATS})
     finally:
         page.close()
@@ -88,18 +107,48 @@ def record_cycle(browser, data):
     }
 
 
-@pytest.mark.parametrize("slug", SLUGS)
-def test_animation_matches_snapshot(slug, browser, update_snapshots):
-    actual = record_cycle(browser, load_animation(slug))
-    file = SNAPSHOT_DIR / f"{slug}.json"
+def record_stills(browser, data):
+    page = open_player(browser, data)
+    try:
+        stills = page.evaluate(RECORD_STILLS)
+    finally:
+        page.close()
+    return {
+        f"{k + 1:02d} {caption}": hashlib.sha1(markup.encode()).hexdigest()[:16]
+        for k, (caption, markup) in enumerate(stills)
+    }
+
+
+def check_snapshot(file, actual, update_snapshots):
+    """Returns the stored snapshot, or None after writing a new one."""
     if update_snapshots or not file.exists():
         assert not os.environ.get("CI"), f"missing snapshot {file.relative_to(ROOT)}"
         SNAPSHOT_DIR.mkdir(exist_ok=True)
-        file.write_text(json.dumps(actual, indent=0) + "\n", encoding="utf-8")
+        file.write_text(json.dumps(actual, indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
+        return None
+    return json.loads(file.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("slug", SLUGS)
+def test_animation_matches_snapshot(slug, browser, update_snapshots):
+    actual = record_cycle(browser, load_animation(slug))
+    expected = check_snapshot(SNAPSHOT_DIR / f"{slug}.json", actual, update_snapshots)
+    if expected is None:
         return
-    expected = json.loads(file.read_text(encoding="utf-8"))
     assert len(actual) == len(expected), (
         f"cycle length changed: {len(expected) * STEP_BEATS} -> {len(actual) * STEP_BEATS} beats"
     )
     changed = [time for time in expected if actual.get(time) != expected[time]]
     assert not changed, f"{len(changed)} frame(s) changed, first at beat {changed[0]}"
+
+
+@pytest.mark.parametrize("slug", SLUGS)
+def test_stills_match_snapshot(slug, browser, update_snapshots):
+    actual = record_stills(browser, load_animation(slug))
+    assert actual, "no still diagrams were drawn"
+    expected = check_snapshot(SNAPSHOT_DIR / f"{slug}.stills.json", actual, update_snapshots)
+    if expected is None:
+        return
+    assert list(actual) == list(expected), f"panels changed: {list(expected)} -> {list(actual)}"
+    changed = [panel for panel in expected if actual[panel] != expected[panel]]
+    assert not changed, f"{len(changed)} panel(s) changed, first: {changed[0]}"

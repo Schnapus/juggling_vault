@@ -24,6 +24,11 @@
   const HELD_OFFSET = 30 * CLUB_SCALE;
   const SPEEDS = [0.5, 1, 2, 3];
   const EPS = 1e-6;
+  // Still diagrams: path sampling step (beats), and the smallest move (px) and turn (degrees) worth drawing.
+  const STILL_STEP = 0.05;
+  const MIN_MOVE = 12;
+  const MIN_TURN = 30;
+  const TURN_RADIUS = 80;
 
   function svg(name, attrs, parent) {
     const node = document.createElementNS(SVG_NS, name);
@@ -428,9 +433,9 @@
       return { elbow, hand, dir, angle: arm.angle, tilt: arm.tilt };
     }
 
-    function moveArms(fig) {
+    function moveArms(fig, time) {
       for (const side of [1, -1]) {
-        const { elbow, hand } = armLocal(fig.name, side, t);
+        const { elbow, hand } = armLocal(fig.name, side, time);
         const parts = fig.arms[side];
         parts.upper.setAttribute("x2", elbow[0]);
         parts.upper.setAttribute("y2", elbow[1]);
@@ -441,7 +446,7 @@
         parts.hand.setAttribute("cx", hand[0]);
         parts.hand.setAttribute("cy", hand[1]);
         // A raised hand is closer to the viewer, so draw it slightly larger.
-        parts.hand.setAttribute("r", 8 + 4 * liftAt(t, side));
+        parts.hand.setAttribute("r", 8 + 4 * liftAt(time, side));
       }
     }
 
@@ -498,7 +503,7 @@
       for (const fig of figures) {
         const [x, y, facing] = poseOf(fig.name, t);
         fig.body.setAttribute("transform", `translate(${x} ${y}) rotate(${facing})`);
-        moveArms(fig);
+        moveArms(fig, t);
         fig.text.setAttribute("transform", `translate(${x} ${y})`);
         setLabel(fig, roleOf[fig.name]);
       }
@@ -581,7 +586,118 @@
       playButton.textContent = "Play";
     }
 
+    const pathData = (points) => "M" + points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L");
+
+    // One panel: everyone at the moment of the pass, with their path and turn until the next pass.
+    function drawStill(pass, end, roleOf, panel) {
+      const figure = document.createElement("figure");
+      const iteration = Math.floor(pass.t / tl.count) + 1;
+      const beat = (pass.t % tl.count) + 1;
+      const still = svg("svg", {
+        viewBox: `0 0 ${data.width} ${data.height}`,
+        role: "img",
+        "aria-label": `Iteration ${iteration}, beat ${beat}`,
+      }, figure);
+      svg("rect", {
+        class: "juggle-anim__floor",
+        x: 1, y: 1, width: data.width - 2, height: data.height - 2, rx: 8,
+      }, still);
+      const defs = svg("defs", {}, still);
+
+      const steps = Math.max(1, Math.round((end - pass.t) / STILL_STEP));
+      const overlays = [];
+      data.jugglers.forEach((j, k) => {
+        const id = `${shade.id}-still-${panel}-${k}`;
+        const marker = svg("marker", {
+          id, viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto",
+        }, defs);
+        svg("path", { d: "M0,0 L10,5 L0,10 Z", fill: j.color }, marker);
+
+        const poses = [];
+        for (let s = 0; s <= steps; s++) poses.push(poseOf(j.name, pass.t + ((end - pass.t) * s) / steps));
+        const [x0, y0, f0] = poses[0];
+        const [x1, y1] = poses[poses.length - 1];
+        if (Math.hypot(x1 - x0, y1 - y0) >= MIN_MOVE) {
+          svg("circle", { class: "juggle-anim__ghost", cx: x1, cy: y1, r: 34, fill: j.color }, still);
+          svg("path", {
+            class: "juggle-anim__move", d: pathData(poses), stroke: j.color, "marker-end": `url(#${id})`,
+          }, still);
+        }
+        let turn = 0;
+        for (let s = 1; s < poses.length; s++) turn += mod(poses[s][2] - poses[s - 1][2] + 180, 360) - 180;
+        if (Math.abs(turn) >= MIN_TURN) {
+          const arc = [];
+          for (let s = 0; s <= 24; s++) {
+            const a = ((f0 + (turn * s) / 24) * Math.PI) / 180;
+            arc.push([x0 + TURN_RADIUS * Math.sin(a), y0 - TURN_RADIUS * Math.cos(a)]);
+          }
+          overlays.push({ class: "juggle-anim__turn", d: pathData(arc), stroke: j.color, "marker-end": `url(#${id})` });
+        }
+      });
+
+      for (const j of data.jugglers) {
+        const fig = { name: j.name, ...drawJuggler(still, j.color), text: svg("text", { class: "juggle-anim__label" }, still) };
+        const [x, y, facing] = poseOf(j.name, pass.t);
+        fig.body.setAttribute("transform", `translate(${x} ${y}) rotate(${facing})`);
+        moveArms(fig, pass.t);
+        fig.text.setAttribute("transform", `translate(${x} ${y})`);
+        setLabel(fig, roleOf[j.name]);
+      }
+      for (const attrs of overlays) svg("path", attrs, still);
+
+      const side = sideAt(pass.t);
+      const [j1, j2] = pass.jugglers;
+      for (const [from, to] of [[j1, j2], [j2, j1]]) {
+        const start = heldAt(from, side, pass.t);
+        const stop = heldAt(to, -side, pass.t + FLIGHT_BEATS + CATCH_DELAY);
+        svg("line", {
+          class: "juggle-anim__aim",
+          x1: start[0], y1: start[1], x2: stop[0], y2: stop[1],
+          "marker-end": `url(#${arrowId})`,
+        }, still);
+      }
+
+      const caption = document.createElement("figcaption");
+      caption.textContent = `Beat ${beat}: ${label(pass.roles[0])} \u2194 ${label(pass.roles[1])}`;
+      figure.appendChild(caption);
+      return figure;
+    }
+
+    // Shows iterations until the roles are back where they started (later ones only differ by hand).
+    function drawStills() {
+      const first = tl.iterations[0].assign;
+      const repeat = tl.iterations.findIndex(
+        (it, i) => i > 0 && Object.keys(first).every((r) => it.assign[r] === first[r]));
+      const shown = repeat > 0 ? repeat : tl.iterations.length;
+
+      const details = document.createElement("details");
+      details.className = "juggle-anim__stills";
+      const summary = document.createElement("summary");
+      summary.textContent = "Diagram of each pass";
+      details.appendChild(summary);
+      container.appendChild(details);
+
+      const passes = [...tl.passes].sort((a, b) => a.t - b.t);
+      let panel = 0;
+      for (let i = 0; i < shown; i++) {
+        const title = document.createElement("p");
+        title.className = "juggle-anim__iteration-title";
+        title.textContent = `Iteration ${i + 1}`;
+        const grid = document.createElement("div");
+        grid.className = "juggle-anim__iteration";
+        details.append(title, grid);
+        const roleOf = {};
+        for (const [role, name] of Object.entries(tl.iterations[i].assign)) roleOf[name] = role;
+        passes.forEach((pass, k) => {
+          if (Math.floor(pass.t / tl.count) !== i) return;
+          const next = k + 1 < passes.length ? passes[k + 1].t : passes[0].t + tl.length;
+          grid.appendChild(drawStill(pass, next, roleOf, panel++));
+        });
+      }
+    }
+
     render();
+    drawStills();
   }
 
   document.querySelectorAll(".juggle-anim[data-animation]").forEach(init);

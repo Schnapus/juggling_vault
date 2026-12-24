@@ -68,3 +68,48 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+.juggle-anim__stills {
+  margin-top: 1em;
+}
+
+.juggle-anim__stills summary {
+  cursor: pointer;
+}
+
+.juggle-anim__iteration-title {
+  margin: 1em 0 0.3em;
+  font-weight: bold;
+}
+
+.juggle-anim__iteration {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5em;
+}
+
+.juggle-anim__iteration figure {
+  margin: 0;
+}
+
+.juggle-anim__iteration figcaption {
+  text-align: center;
+  font-size: 0.8em;
+}
+
+.juggle-anim__move,
+.juggle-anim__turn {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.juggle-anim__turn {
+  stroke-width: 4;
+}
+
+.juggle-anim__ghost {
+  opacity: 0.25;
+}
