@@ -207,9 +207,10 @@ improvise:
       from: early
       style: early
       ends: late
-      then: {mirror: both, slots: {p: r, q: p, r: q}}
-      # Backs straight down their own side, facing the feeder, and swaps with feedee A, who becomes the
-      # runner. The feeder steps across, so the baseline moves to the other side. Undoes a forward hook.
+      then: {mirror: none, slots: {p: r, q: q, r: p}}
+      # Starts with an early turn and backs away from the feeder to catch, loops around them, still facing
+      # them, into their corner, then ends with a late turn to face feedee A, who feeds next. The feeder
+      # steps across and becomes the runner. Undoes a forward hook.
       keyframes:
         - beat: 1
           p: [103, 100, 180]
@@ -218,17 +219,23 @@ improvise:
         - beat: 2
           r: [300, 330, 270]
         - beat: 3
-          r: [305, 370, 300]
+          r: [295, 370, 300]
         - beat: 4
-          p: [103, 100, 147]
-          r: [310, 420, 327]
+          p: [103, 100, 151]
+          r: [270, 400, 331]
+        - beat: 5
+          r: [220, 345, 338]
+        - beat: 6
+          r: [160, 265, 350]
         - beat: 7
-          p: [230, 95, 190]
+          p: [230, 100, 190]
           q: [108, 808, 10]
-          r: [305, 620, 352]
+          r: [115, 170, 58]
+        - beat: 8
+          r: [103, 112, 110]
         - beat: 9
-          p: [292, 92, 180]
-          r: [297, 800, 0]
+          q: [108, 808, 0]
+          r: [103, 100, 180]
 
     - label: No-op (early turn)
       from: early
