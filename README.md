@@ -68,6 +68,7 @@ python -m venv .venv
 The last line is only needed for the tests.
 
 ## Website
+The public website is available here: https://schnapus.github.io/juggling_vault/
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme, and is deployed to GitHub Pages on every push to `main`.
 
@@ -102,3 +103,7 @@ A failing test reports the first beat whose frame changed. If the change is inte
 ```text
 .venv\Scripts\python -m pytest --update-snapshots
 ```
+
+## Public Repository
+Repository page: https://github.com/Schnapus/juggling_vault
+Clone link: https://github.com/Schnapus/juggling_vault.git
