@@ -23,17 +23,6 @@ Only the early-turn version is physically doable. The runner has 4 beats to turn
 
 <!-- animation -->
 
-## Diagrams
-
-Iteration 1  
-![7-count 1-2, 5-6, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_1.png>)
-
-Iteration 2  
-![7-count 1-2, 5-6, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_2.png>)
-
-Iteration 3  
-![7-count 1-2, 5-6, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_3.png>)
-
 ## See Also
 
 - [Bruno's Nightmare, 7-count, early turn (1, 3, 5)](brunos_nightmare_7_count_early_turn.md)

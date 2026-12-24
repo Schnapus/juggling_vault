@@ -21,17 +21,6 @@ The feeder passes on beats 1, 3, and 5. The early-turn version is significantly 
 
 <!-- animation -->
 
-## Diagrams
-
-Iteration 1  
-![Early-turn 7-count, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_1.png>)
-
-Iteration 2  
-![Early-turn 7-count, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_2.png>)
-
-Iteration 3  
-![Early-turn 7-count, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_3.png>)
-
 ## See Also
 
 - [Bruno's Nightmare, 7-count, early turn (1-2, 5-6)](brunos_nightmare_7_count_1_2_5_6.md)

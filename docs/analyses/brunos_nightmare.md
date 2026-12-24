@@ -86,12 +86,7 @@ Feedee B becomes feedee A
 
 A version of this pattern is animated at the end of this page: \[[International Jugglers' Association](https://www.juggle.org/three-person-runarounds/#:~:text=In%20the%20traffic%20light%20pattern%20each%20person,and%20then%20to%20Brenda%20on%20her%20right.)\]. Here the name of the pattern is, erroneously, 3-count Bruno’s Nightmare. There are actually 3 sets of 3-counts, thus making it 9 counts per iteration.
 
-Late-turn Bruno’s Nightmare, Iteration 1:  
-![Late-turn, Iteration 1](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_1.png>)
-Late-turn Bruno’s Nightmare, Iteration 2:  
-![Late-turn, Iteration 2](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_2.png>)
-Late-turn Bruno’s Nightmare, Iteration 3:  
-![Late-turn, Iteration 3](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_3.png>)
+See the [animation and pass-by-pass diagrams](../patterns/brunos_nightmare_9_count_late_turn.md#animation) of the late-turn 9-count.
 
 #### The “Turbo” Nine Count
 
@@ -103,14 +98,7 @@ Feeder becomes Feedee A
 Feedee A becomes Feedee B  
 Feedee B becomes Feeder
 
-Early-turn 9-Count Bruno's Nightmare, Iteration 1  
-![Early-turn, Iteration 1](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_1.png>)
-
-Early-turn 9-Count Bruno's Nightmare, Iteration 2  
-![Early-turn, Iteration 2](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_2.png>)
-
-Early-turn 9-Count Bruno's Nightmare, Iteration 3  
-![Early-turn, Iteration 3](<../assets/patterns/brunos_nightmare_9_count_early_turn/iter_3.png>)
+See the [animation and pass-by-pass diagrams](../patterns/brunos_nightmare_9_count_early_turn.md#animation) of the early-turn 9-count.
 
 #### Improvising by Mixing “Classic” and “Turbo”
 
@@ -171,14 +159,7 @@ In this pattern the feeder is passing on 1, 3, and 5\. The early turn variety is
 
 ##### Early Turn 7-Count Bruno’s Nightmare
 
-Early Turn 7-Count Bruno’s Nightmare, Iteration 1  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_1.png>)
-
-Early Turn 7-Count Bruno’s Nightmare, Iteration 2  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_2.png>)
-
-Early Turn 7-Count Bruno’s Nightmare, Iteration 3  
-![Early-turn 7-Count Bruno’s Nightmare, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_early_turn/iter_3.png>)
+See the [animation and pass-by-pass diagrams](../patterns/brunos_nightmare_7_count_early_turn.md#animation) of the early-turn 7-count.
 
 ##### Late Turn 7-Count Bruno’s Nightmare
 
@@ -192,14 +173,7 @@ The counting can be simplified if one thinks of the 7-count consisting of a 4-co
 
 This pattern is physically doable as the early turn variety only. With the late turn, the runner needs to turn around when they get to the other side of the pattern, thus they are facing the wrong way to receive their 2nd pass. But the early turn version is quite doable because the runner has 4 beats to do the early turn and another 4 beats to cross the pattern.
 
-7-Count, 1 & 2, 5 & 6, Iteration 1  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 1](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_1.png>)
-
-7-Count, 1 & 2, 5 & 6, Iteration 2  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 2](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_2.png>)
-
-7-Count, 1 & 2, 5 & 6, Iteration 3  
-![7-Count Bruno’s Nightmare, 1 & 2, 5 & 6, Iteration 3](<../assets/patterns/brunos_nightmare_7_count_1_2_5_6/iter_3.png>)
+See the [animation and pass-by-pass diagrams](../patterns/brunos_nightmare_7_count_1_2_5_6.md#animation) of the 7-count, 1 & 2, 5 & 6.
 
 ### Mental Patterns
 

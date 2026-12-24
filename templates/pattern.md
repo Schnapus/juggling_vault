@@ -19,8 +19,8 @@ Short description of the pattern.
 
 ## Role Changes
 
-## Diagrams
+## Animation
 
-![Iteration 1](<../assets/patterns/pattern_slug/iter_1.png>)
+<!-- animation -->
 
 ## See Also

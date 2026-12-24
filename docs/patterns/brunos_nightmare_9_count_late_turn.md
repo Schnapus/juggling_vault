@@ -30,17 +30,6 @@ After 3 iterations each juggler has fed once, and the pattern repeats with the f
 
 <!-- animation -->
 
-## Diagrams
-
-Iteration 1  
-![Late-turn, Iteration 1](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_1.png>)
-
-Iteration 2  
-![Late-turn, Iteration 2](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_2.png>)
-
-Iteration 3  
-![Late-turn, Iteration 3](<../assets/patterns/brunos_nightmare_9_count_late_turn/iter_3.png>)
-
 ## See Also
 
 - [Bruno's Nightmare, 9-count, early turn](brunos_nightmare_9_count_early_turn.md)
