@@ -29,8 +29,6 @@
   const BODY_RADIUS = 34;
   const LIMB_WIDTH = 12;
   const MAX_HAND_RADIUS = 12;
-  // Random iterations in an improvised sequence, before the shortest way back to the start.
-  const IMPROV_ITERATIONS = 24;
   // Clear space needed between the figure and the ghost for the movement arrow to be readable.
   const MIN_GAP = 25;
   const MIN_TURN = 30;
@@ -93,7 +91,8 @@
   }
 
   // Improvised patterns: each iteration the runner picks one of the moves allowed by the current style.
-  // Keyframes are by position slot; a random run is followed by the shortest way back to the start, so it loops.
+  // Keyframes are by position slot; the run uses every move at least once, then takes the shortest way back
+  // to the start, so it loops.
   function planImprovisation(data) {
     const imp = data.improvise;
     const random = seededRandom(data.seed ?? Math.floor(Math.random() * 2 ** 32));
@@ -182,34 +181,52 @@
       .filter((f) => f.good.has(key(apply(start, f.m))));
     const { m: first, isGoal, good } = firsts[Math.floor(random() * firsts.length)];
 
-    const steps = [{ state: start, move: first }];
-    let state = apply(start, first);
-    for (let i = 1; i < IMPROV_ITERATIONS; i++) {
-      const list = options(state).filter((m) => good.has(key(apply(state, m))));
-      const move = list[Math.floor(random() * list.length)];
-      steps.push({ state, move });
-      state = apply(state, move);
-    }
-    const came = new Map([[key(state), null]]);
-    const queue = [state];
-    let goal = isGoal(state) ? state : null;
-    while (!goal && queue.length) {
-      const s = queue.shift();
-      for (const m of options(s)) {
-        const n = apply(s, m);
-        const k = key(n);
-        if (came.has(k)) continue;
-        came.set(k, { prev: s, move: m });
-        if (isGoal(n)) {
-          goal = n;
-          break;
-        }
-        queue.push(n);
+    const shuffled = (list) => {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
       }
+      return list;
+    };
+    const usable = (s) => shuffled(options(s).filter((m) => good.has(key(apply(s, m)))));
+    // Shortest run of moves to a state where `done` holds (tried in random order for variety); null if none.
+    const shortest = (s, done) => {
+      const came = new Map([[key(s), null]]);
+      const queue = [s];
+      for (let i = 0; i < queue.length; i++) {
+        const x = queue[i];
+        if (done(x)) {
+          const path = [];
+          for (let step = came.get(key(x)); step; step = came.get(key(step.prev))) path.unshift(step.move);
+          return path;
+        }
+        for (const m of usable(x)) {
+          const n = apply(x, m);
+          if (came.has(key(n))) continue;
+          came.set(key(n), { prev: x, move: m });
+          queue.push(n);
+        }
+      }
+      return null;
+    };
+
+    const steps = [];
+    let state = start;
+    const take = (move) => {
+      steps.push({ state, move });
+      unused.delete(move);
+      state = apply(state, move);
+    };
+    const unused = new Set(imp.moves);
+    take(first);
+    // Head for the nearest state where a move not yet used is allowed, then use it.
+    while (unused.size) {
+      const path = shortest(state, (x) => usable(x).some((m) => unused.has(m)));
+      if (!path) break;
+      path.forEach(take);
+      take(usable(state).find((m) => unused.has(m)));
     }
-    const tail = [];
-    for (let step = came.get(key(goal)); step; step = came.get(key(step.prev))) tail.unshift({ state: step.prev, move: step.move });
-    steps.push(...tail);
+    shortest(state, isGoal).forEach(take);
 
     return steps.map(({ state: s, move }) => ({
       assign: Object.fromEntries(Object.entries(imp.styles[move.style]).map(([role, slot]) => [role, s.slots[slot]])),

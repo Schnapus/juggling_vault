@@ -27,7 +27,7 @@ Two rules limit the choice, so moves that would break them aren't picked:
 - The feeder never passes to the same juggler twice in a row, even across iterations.
 - Every lead to the runner is a ["nice" outside lead](../analyses/brunos_nightmare.md#1-the-nice-outside-lead): the runner moves toward the side of the feeder's throwing hand. Which moves allow this depends on the hand the feeder is passing with and which way round the pattern currently is.
 
-The move the runner chose is shown under the animation. A new random sequence is chosen each time the page is loaded.
+The move the runner chose is shown under the animation. A new random sequence is chosen each time the page is loaded. Each sequence uses all eight moves (both turns, both switches, both button hooks and both no-ops) at least once before the animation loops.
 
 ## Animation
 
