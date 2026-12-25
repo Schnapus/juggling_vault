@@ -102,8 +102,9 @@
     const byBeat = [...data.passes].sort((a, b) => a.beat - b.beat);
     const pair = (s, style, pass) => pass.between.map((role) => s.slots[imp.styles[style][role]]).join(">");
 
-    // Which way each move's runner is moving across the feeder's line of sight on each leading pass, in the
-    // keyframes' own frame: 1 = to the feeder's right, -1 = to the left, 0 = hardly sideways.
+    // Which side of the feeder each move's runner is led to on each leading pass, in the keyframes' own frame:
+    // 1 = the feeder's right, -1 = their left, as the feeder faces down the pattern. A runner moving sideways
+    // is led the way they move; one going straight up or down the pattern is led on the side they are on.
     const leads = data.passes.filter((p) => p.lead);
     const slotAt = (m, slot, beat) => {
       const keys = m.keyframes.filter((kf) => kf[slot]);
@@ -117,11 +118,11 @@
       const [feeder, runner] = p.between.map((role) => imp.styles[m.style][role]);
       const f = slotAt(m, feeder, p.beat);
       const r = slotAt(m, runner, p.beat);
-      const later = slotAt(m, runner, p.beat + 0.25);
-      const v = [later[0] - r[0], later[1] - r[1]];
-      const d = [r[0] - f[0], r[1] - f[1]];
-      const across = (v[0] * -d[1] + v[1] * d[0]) / Math.hypot(...d);
-      return Math.abs(across) < 0.25 * Math.hypot(...v) ? 0 : Math.sign(across);
+      const caught = slotAt(m, runner, p.beat + FLIGHT_BEATS + CATCH_DELAY);
+      const right = f[1] > data.height / 2 ? 1 : -1;
+      const v = [caught[0] - r[0], caught[1] - r[1]];
+      const across = Math.abs(v[0]) >= 0.25 * Math.hypot(...v) ? v[0] : r[0] - f[0];
+      return Math.abs(across) < EPS ? 0 : Math.sign(across * right);
     })]));
     // A lead must be "nice": the runner moves toward the side of the feeder's throwing hand, so the pass goes
     // away from their body. A mirrored frame reverses the sideways direction.
