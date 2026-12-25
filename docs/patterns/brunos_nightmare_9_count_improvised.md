@@ -15,12 +15,14 @@ tags: [feed, rotating_feeder, improvisation]
 
 # Bruno's Nightmare, 9-count, improvised
 
-The 9-count with the runner improvising. At the start of every iteration the runner picks one of four moves at random:
+The 9-count with the runner improvising. At the start of every iteration the runner picks one of these moves at random:
 
-- **Keep the style**: a late turn or an early turn, diagonally across as usual.
-- **Switch style**: an early turn instead of a late turn, or the other way round. This swaps the feeder and feedee A, and the runner goes straight across along their own side instead of diagonally.
-- **Button hook**: a forward button hook from a late turn, a reverse button hook from an early turn. In the forward button hook the runner swaps places with feedee A; the feeder stays the same and feedees A and B swap. In the reverse button hook the runner starts with an early turn and backs away to catch, then loops around the feeder, still facing them, into the feeder's corner. It ends with a late turn: the runner turns around to face feedee A, who becomes the feeder. The old feeder steps across and becomes the runner.
+- **Keep the style**: a late turn after a late turn, or an early turn after an early turn.
+- **Switch style**: an early turn after a late turn, or the other way round. This swaps the feeder and feedee A.
+- **Button hook**: a forward button hook (a late turn), or a reverse button hook (an early turn). In the forward button hook the runner swaps places with feedee A; the feeder stays the same and feedees A and B swap. In the reverse button hook the runner starts with an early turn and backs away to catch, then loops around the feeder, still facing them, into the feeder's corner. It ends with a late turn: the runner turns around to face feedee A, who becomes the feeder. The old feeder steps across and becomes the runner.
 - **No-op**: the runner catches and returns to where they started. After a late-turn no-op the feeder steps across to the runner's side, so the runner becomes feedee A. After an early-turn no-op the runner turns back to face the far end, which makes it a late turn and changes the feeder.
+
+In a late or early turn the runner goes to the other end either diagonally or straight across along their own side, whichever makes the lead nice (see below).
 
 Two rules limit the choice, so moves that would break them aren't picked:
 

@@ -90,7 +90,7 @@
     };
   }
 
-  // Improvised patterns: each iteration the runner picks one of the moves allowed by the current style.
+  // Improvised patterns: each iteration the runner picks one of the moves allowed from where they are.
   // Keyframes are by position slot; the run uses every move at least once, then takes the shortest way back
   // to the start, so it loops.
   function planImprovisation(data) {
@@ -131,7 +131,10 @@
       return dir === 0 || dir === (rightHand ? 1 : -1);
     });
     // The feeder never passes to the same juggler twice in a row, even across iterations.
-    const allowed = (s, m) => m.from === s.style && pair(s, m.style, byBeat[0]) !== s.last && nice(s, m);
+    const allowed = (s, m) => pair(s, m.style, byBeat[0]) !== s.last && nice(s, m);
+    // A turn is a switch when the runner was turning the other way; its path doesn't make it a different move.
+    const kindOf = (s, m) => (m.switch_label && s.style !== m.style ? m.switch_label : m.label);
+    const labelOf = (s, m) => (m.path ? `${kindOf(s, m)} (${m.path})` : kindOf(s, m));
     const options = (s) => imp.moves.filter((m) => allowed(s, m));
     const apply = (s, m) => {
       const slots = {};
@@ -214,17 +217,17 @@
     let state = start;
     const take = (move) => {
       steps.push({ state, move });
-      unused.delete(move);
+      unused.delete(kindOf(state, move));
       state = apply(state, move);
     };
-    const unused = new Set(imp.moves);
+    const unused = new Set(imp.moves.flatMap((m) => [m.label, m.switch_label].filter(Boolean)));
     take(first);
     // Head for the nearest state where a move not yet used is allowed, then use it.
     while (unused.size) {
-      const path = shortest(state, (x) => usable(x).some((m) => unused.has(m)));
+      const path = shortest(state, (x) => usable(x).some((m) => unused.has(kindOf(x, m))));
       if (!path) break;
       path.forEach(take);
-      take(usable(state).find((m) => unused.has(m)));
+      take(usable(state).find((m) => unused.has(kindOf(state, m))));
     }
     shortest(state, isGoal).forEach(take);
 
@@ -233,7 +236,7 @@
       slots: s.slots,
       keyframes: move.keyframes,
       flips: [s.tb && "top_bottom", s.lr && "left_right"].filter(Boolean),
-      label: move.label,
+      label: labelOf(s, move),
     }));
   }
 

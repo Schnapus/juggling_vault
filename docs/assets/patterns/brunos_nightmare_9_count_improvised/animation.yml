@@ -1,5 +1,5 @@
-# Animation data for the improvised 9-count. Each iteration the runner picks one of the moves allowed by
-# the current style at random. The general format is described in the 7-count 1-2, 5-6 file.
+# Animation data for the improvised 9-count. Each iteration the runner picks one of the moves allowed from
+# where they are. The general format is described in the 7-count 1-2, 5-6 file.
 #
 # Keyframes are by position slot rather than role, all in one frame with the baseline on the left:
 #   p: baseline juggler at the runner's end (top-left)
@@ -36,15 +36,17 @@ improvise:
     late: {feeder: q, a: p, b: r}
     early: {feeder: p, a: q, b: r}
 
-  # from: the style the runner is in; style: the style of this iteration; ends: the style the runner
-  # is in afterwards, if different.
+  # style: the style of this iteration; ends: the style the runner is in afterwards, if different.
+  # A turn has a switch_label, used when the runner was in the other style, and comes in two paths
+  # (diagonally or straight across); the nice-lead rule decides which path can be taken.
   # then: how this iteration's end lines up with the next start (new slot: slot it comes from);
   # mirror is none, top_bottom, left_right or both (a half-turn).
   # The feeder never passes to the same juggler twice in a row, even across iterations, and every lead
   # is a nice outside lead: moves that would break either rule are not chosen.
   moves:
     - label: Late turn
-      from: late
+      switch_label: Switches to a late turn
+      path: diagonally
       style: late
       then: {mirror: top_bottom, slots: {p: r, q: p, r: q}}
       # Diagonally to the feeder's corner, turning at the end; the feeder steps across.
@@ -73,8 +75,9 @@ improvise:
           p: [108, 92, 180]
           r: [103, 800, 0]
 
-    - label: Switches to an early turn (straight across)
-      from: late
+    - label: Early turn
+      switch_label: Switches to an early turn
+      path: straight across
       style: early
       then: {mirror: top_bottom, slots: {p: q, q: p, r: r}}
       # Turns to face the feeder at their own end, then backs straight down their own side.
@@ -98,7 +101,6 @@ improvise:
           q: [103, 800, 0]
 
     - label: Forward button hook
-      from: late
       style: late
       then: {mirror: none, slots: {p: r, q: q, r: p}}
       # Walks toward the feeder, then hooks into feedee A's corner; A steps across.
@@ -126,7 +128,6 @@ improvise:
           r: [103, 100, 180]
 
     - label: No-op (late turn)
-      from: late
       style: late
       then: {mirror: left_right, slots: {p: r, q: q, r: p}}
       # Steps forward to catch, then goes back. The feeder steps across to the runner's side, so the
@@ -150,7 +151,8 @@ improvise:
           r: [297, 100, 180]
 
     - label: Early turn
-      from: early
+      switch_label: Switches to an early turn
+      path: diagonally
       style: early
       then: {mirror: top_bottom, slots: {p: r, q: p, r: q}}
       # Turns to face the feeder, then backs diagonally into feedee A's corner; A steps across.
@@ -175,8 +177,9 @@ improvise:
           p: [108, 92, 180]
           r: [103, 800, 0]
 
-    - label: Switches to a late turn (straight across)
-      from: early
+    - label: Late turn
+      switch_label: Switches to a late turn
+      path: straight across
       style: late
       then: {mirror: top_bottom, slots: {p: q, q: p, r: r}}
       # Walks straight down their own side toward the feeder, turning at the end.
@@ -204,7 +207,6 @@ improvise:
           q: [103, 800, 0]
 
     - label: Reverse button hook
-      from: early
       style: early
       ends: late
       then: {mirror: none, slots: {p: r, q: q, r: p}}
@@ -238,7 +240,6 @@ improvise:
           r: [103, 100, 180]
 
     - label: No-op (early turn)
-      from: early
       style: early
       ends: late
       then: {mirror: none, slots: {p: p, q: q, r: r}}
