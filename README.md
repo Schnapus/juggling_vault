@@ -14,6 +14,7 @@ docs/
 templates/      Starting point for new files
 hooks/          MkDocs build hooks
 tests/          Tests for the animation player
+LICENSE         MIT license for original source code
 mkdocs.yml      Website configuration
 ```
 

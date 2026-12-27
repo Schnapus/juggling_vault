@@ -1,5 +1,6 @@
 site_name: Juggling Vault
 site_description: A reference for juggling passing patterns.
+copyright: Copyright &copy; 2026, Matthew Thornley | <a href="https://schnapus.github.io/juggling_vault/licensing/">Licensing and attribution</a>
 site_url: https://schnapus.github.io/juggling_vault/
 repo_url: https://github.com/Schnapus/juggling_vault
 docs_dir: docs
