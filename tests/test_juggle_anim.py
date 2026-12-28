@@ -121,6 +121,22 @@ def record_stills(browser, data):
     }
 
 
+def test_speed_selector_includes_quarter_speed(browser):
+    data = load_animation("brunos_nightmare_1_count_late_turn")
+    page = open_player(browser, data)
+    try:
+        result = page.evaluate("""
+        () => {
+          const container = document.querySelector(".juggle-anim");
+          const select = container.querySelector("select");
+          return [...select.options].map((option) => option.value);
+        }
+        """)
+    finally:
+        page.close()
+    assert "0.25" in result
+
+
 def check_snapshot(file, actual, update_snapshots):
     """Returns the stored snapshot, or None after writing a new one."""
     if update_snapshots or not file.exists():

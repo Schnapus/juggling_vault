@@ -22,7 +22,7 @@
   const FLIGHT_BEATS = 1;
   const CLUB_SCALE = 0.75;
   const HELD_OFFSET = 30 * CLUB_SCALE;
-  const SPEEDS = [0.5, 1, 2, 3];
+  const SPEEDS = [0.25, 0.5, 1, 2, 3];
   const EPS = 1e-6;
   // Still diagrams: path sampling step (beats) and the smallest turn (degrees) worth drawing.
   const STILL_STEP = 0.05;

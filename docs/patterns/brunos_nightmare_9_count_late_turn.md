@@ -16,9 +16,9 @@ tags: [feed, rotating_feeder]
 
 # Bruno's Nightmare, 9-count, late turn
 
-The classic 9-count. An iteration is three 3-counts, counted Right-2-3, Left-2-3, Right-2-3. Feedee B (the runner) starts next to feedee A, moves diagonally toward the feeder, and turns around on the other side of the pattern.
+The classic 9-count. An iteration consists of three passes, counted Right-2-3, Left-2-3, Right-2-3. Feedee B (the runner) starts next to feedee A, moves diagonally toward the feeder, and turns around on the other side of the pattern.
 
-After 3 iterations each juggler has fed once, and the pattern repeats with the feeders starting on the other hand. The full cycle is 6 iterations (54 beats).
+After 3 iterations each juggler has fed once, and the pattern repeats with the feeder starting on the other hand. The full cycle is 6 iterations (54 beats).
 
 ## Role Changes
 
