@@ -14,7 +14,6 @@ docs/
 templates/      Starting point for new files
 hooks/          MkDocs build hooks
 tests/          Tests for the animation player
-LICENSE         MIT license for original source code
 mkdocs.yml      Website configuration
 ```
 
@@ -89,15 +88,13 @@ If changes to [docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)
 
 The animation player ([docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)) is tested by playing every pattern's animation in a headless browser and comparing each frame with snapshots stored in `tests/snapshots/`. The tests also run on GitHub before each deploy.
 
-To run them locally (after [Setup](#setup)):
+If Chromium can't be downloaded, the tests use Microsoft Edge instead.
+
+To run the tests locally (after [Setup](#setup)):
 
 ```text
 .venv\Scripts\python -m pytest
 ```
-
-On Windows, `run_tests.bat` runs `pytest` with the project's `.venv` and passes on any arguments.
-
-If Chromium can't be downloaded, the tests use Microsoft Edge instead.
 
 A failing test reports the first beat whose frame changed. If the change is intended, or a new pattern has been animated, update the snapshots and commit them:
 
