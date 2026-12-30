@@ -26,6 +26,7 @@ The 1-count version of the classic 9-count. An iteration is only three 3-counts.
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_1_count_late_turn/animation.svg)
 
 ## See Also
 

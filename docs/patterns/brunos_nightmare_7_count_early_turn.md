@@ -20,6 +20,7 @@ The feeder passes on beats 1, 3, and 5. The early-turn version is significantly 
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_7_count_early_turn/animation.svg)
 
 ## See Also
 

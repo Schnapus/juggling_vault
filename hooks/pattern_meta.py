@@ -36,7 +36,12 @@ def on_page_markdown(markdown, page, config, files):
         return markdown.replace(INDEX_MARKER, _pattern_table(page))
     if page.meta.get("type") == "pattern":
         if ANIMATION_MARKER in markdown:
+            slug = posixpath.splitext(posixpath.basename(page.file.src_uri))[0]
             markdown = markdown.replace(ANIMATION_MARKER, _animation(page, config))
+            markdown = markdown.replace(
+                f"![Animation](../assets/patterns/{slug}/animation.svg)",
+                "",
+            )
         return _insert_after_h1(markdown, _details(page))
     return markdown
 

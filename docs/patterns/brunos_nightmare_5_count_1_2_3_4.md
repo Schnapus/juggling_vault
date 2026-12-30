@@ -22,6 +22,7 @@ The feeder passes on beats 1, 2, 3, and 4: pass-pass-pass-pass-self. Think of it
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_5_count_1_2_3_4/animation.svg)
 
 ## See Also
 

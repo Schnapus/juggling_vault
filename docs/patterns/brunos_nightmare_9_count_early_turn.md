@@ -26,6 +26,7 @@ The "Turbo" 9-count. Counted Right-2-3, Left-2-3, Right-2-3. Feedee B (the runne
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_9_count_early_turn/animation.svg)
 
 ## See Also
 

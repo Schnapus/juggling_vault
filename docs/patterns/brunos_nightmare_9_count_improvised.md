@@ -38,6 +38,7 @@ The move the runner chooses is shown under the animation. A new random sequence 
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_9_count_improvised/animation.svg)
 
 ## See Also
 

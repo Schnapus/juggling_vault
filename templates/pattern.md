@@ -22,5 +22,6 @@ Short description of the pattern.
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/<slug>/animation.svg)
 
 ## See Also

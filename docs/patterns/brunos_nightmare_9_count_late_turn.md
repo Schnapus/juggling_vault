@@ -29,6 +29,7 @@ After 3 iterations each juggler has fed once, and the pattern repeats with the f
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_9_count_late_turn/animation.svg)
 
 ## See Also
 

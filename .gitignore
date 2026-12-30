@@ -10,3 +10,4 @@
 __pycache__/
 site/
 .venv/
+docs/assets/patterns/*/animation.svg

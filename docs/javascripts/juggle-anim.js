@@ -663,6 +663,8 @@
       const end = heldAt(to, -side, beat + FLIGHT_BEATS + CATCH_DELAY);
       const heading = (Math.atan2(end[0] - start[0], start[1] - end[1]) * 180) / Math.PI;
       const caught = beat + FLIGHT_BEATS + CATCH_DELAY;
+      // Not drawn; scripts/generate_obsidian_animations.py uses it to follow each club.
+      club.el.hands = [`${from} ${side}`, `${to} ${-side}`, mod(beat, tl.length)];
       placeClub(club, start, end, heading, u, armAt(from, side, beat).tilt, armAt(to, -side, caught).tilt);
     }
 
@@ -677,12 +679,14 @@
       const thrownArm = armAt(name, side, beat);
       const catchArm = armAt(name, -side, caught);
       const turn = turnBetween(side * thrownArm.angle, -side * catchArm.angle, u);
+      club.el.hands = [`${name} ${side}`, `${name} ${-side}`, mod(beat, tl.length)];
       placeClub(club, point, point, pose[2] - turn, u, thrownArm.tilt, catchArm.tilt);
     }
 
     // Between catching and throwing, a hand holds one club.
     function placeHeld(club, name, side) {
       const centre = heldAt(name, side, t);
+      club.el.hands = [`${name} ${side}`];
       placeClub(club, centre, centre, heldHeading(name, side, t), 0, armAt(name, side, t).tilt);
     }
 

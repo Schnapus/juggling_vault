@@ -9,7 +9,7 @@ docs/
   patterns/     One Markdown file per pattern (flat, no subfolders)
   analyses/     Essays on families of patterns and techniques
   assets/
-    patterns/<pattern_slug>/     Animation data (and any images) for a pattern page
+    patterns/<pattern_slug>/     Animation data and generated SVGs for a pattern page
     analyses/<analysis_slug>/    Images used only by an analysis
 templates/      Starting point for new files
 hooks/          MkDocs build hooks
@@ -53,7 +53,7 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 - File and folder names are lowercase with underscores between words, e.g. `brunos_nightmare_9_count_late_turn.md`. The human-readable name goes in `title`.
 - A pattern's animation data and any images go in `assets/patterns/<pattern_slug>/`, where the slug matches the pattern's file name.
 - Use relative links, e.g. `../assets/analyses/<slug>/image.png` or `../analyses/brunos_nightmare.md`.
-- To animate a pattern, add `assets/patterns/<slug>/animation.yml` (see the 7-count 1-2, 5-6 one for the format) and put `<!-- animation -->` in the pattern page where the player should appear.
+- To animate a pattern, add `assets/patterns/<slug>/animation.yml` (see the 7-count 1-2, 5-6 one for the format), put `<!-- animation -->` where the player should appear, and add an `Animation` image link to `../assets/patterns/<slug>/animation.svg` immediately below it for Obsidian. The website hook replaces the marker with its interactive player and removes the static-image link.
 
 ## Setup
 
@@ -65,7 +65,7 @@ python -m venv .venv
 .venv\Scripts\python -m playwright install chromium
 ```
 
-The last line is only needed for the tests.
+The last line installs Chromium for tests and animation generation.
 
 ## Website
 The public website is available here: https://schnapus.github.io/juggling_vault/
@@ -88,7 +88,15 @@ If changes to [docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)
 
 The animation player ([docs/javascripts/juggle-anim.js](docs/javascripts/juggle-anim.js)) is tested by playing every pattern's animation in a headless browser and comparing each frame with snapshots stored in `tests/snapshots/`. The tests also run on GitHub before each deploy.
 
-If Chromium can't be downloaded, the tests use Microsoft Edge instead.
+If Chromium isn't available, the tests and generator use Microsoft Edge instead.
+
+Obsidian cannot run the website's JavaScript animation player. Generate a standalone animated SVG for every pattern with animation data after setup:
+
+```text
+.venv\Scripts\python scripts\generate_obsidian_animations.py
+```
+
+The SVGs are generated locally and ignored by Git. Regenerate them after changing animation data or the animation player. You can also pass one or more pattern slugs to generate only selected animations. An SVG shown as an image has no speed control, so the speed is set when it is generated: one beat per second by default, or for example half that with `--speed 0.5`.
 
 To run the tests locally (after [Setup](#setup)):
 

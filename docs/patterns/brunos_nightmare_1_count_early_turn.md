@@ -25,6 +25,7 @@ The "Turbo" 1-count; purely imaginary. Set the speed to .5 or .25 to be slightly
 ## Animation
 
 <!-- animation -->
+![Animation](../assets/patterns/brunos_nightmare_1_count_early_turn/animation.svg)
 
 ## See Also
 
