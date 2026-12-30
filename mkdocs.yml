@@ -37,6 +37,8 @@ extra_css:
 
 extra_javascript:
   - javascripts/juggle-anim.js
+  - path: javascripts/juggle-anim-3d.js
+    type: module
 
 markdown_extensions:
   - admonition

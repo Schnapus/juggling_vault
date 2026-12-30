@@ -54,6 +54,8 @@ Each pattern file starts with YAML front matter (see [templates/pattern.md](temp
 - A pattern's animation data and any images go in `assets/patterns/<pattern_slug>/`, where the slug matches the pattern's file name.
 - Use relative links, e.g. `../assets/analyses/<slug>/image.png` or `../analyses/brunos_nightmare.md`.
 - To animate a pattern, add `assets/patterns/<slug>/animation.yml` (see the 7-count 1-2, 5-6 one for the format), put `<!-- animation -->` where the player should appear, and add an `Animation` image link to `../assets/patterns/<slug>/animation.svg` immediately below it for Obsidian. The website hook replaces the marker with its interactive player and removes the static-image link.
+- Animation throws normally spend one beat in flight. Set `flight_beats: 2` in the animation data for a pattern in which every throw spends two beats in flight; this uses double spins and same-hand catches. Mixing flight durations within one pattern is not supported.
+- Use the player's 3D view to rotate the scene by dragging or with the arrow keys, and zoom by scrolling or pinching. The top view and pass diagrams remain available.
 
 ## Setup
 

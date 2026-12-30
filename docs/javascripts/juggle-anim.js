@@ -45,6 +45,10 @@
     return ((a % n) + n) % n;
   }
 
+  function flightDuration(data) {
+    return data.flight_beats === 2 ? 2 : FLIGHT_BEATS;
+  }
+
   function mirror(pose, kind, width, height) {
     const [x, y, facing] = pose;
     if (kind === "top_bottom") return [x, height - y, mod(180 - facing, 360)];
@@ -95,6 +99,7 @@
   // to the start, so it loops.
   function planImprovisation(data) {
     const imp = data.improvise;
+    const flightBeats = flightDuration(data);
     const random = seededRandom(data.seed ?? Math.floor(Math.random() * 2 ** 32));
     const start = { slots: imp.start_slots, style: imp.start_style, tb: false, lr: false, odd: false, last: null };
     const core = (s) => JSON.stringify([s.style, s.tb, s.lr, s.odd, Object.keys(s.slots).sort().map((k) => s.slots[k])]);
@@ -118,7 +123,7 @@
       const [feeder, runner] = p.between.map((role) => imp.styles[m.style][role]);
       const f = slotAt(m, feeder, p.beat);
       const r = slotAt(m, runner, p.beat);
-      const caught = slotAt(m, runner, p.beat + FLIGHT_BEATS + CATCH_DELAY);
+      const caught = slotAt(m, runner, p.beat + flightBeats + CATCH_DELAY);
       const right = f[1] > data.height / 2 ? 1 : -1;
       const v = [caught[0] - r[0], caught[1] - r[1]];
       const across = Math.abs(v[0]) >= 0.25 * Math.hypot(...v) ? v[0] : r[0] - f[0];
@@ -244,6 +249,7 @@
   // iterations: { assign: role -> juggler, slots: keyframe key -> juggler, keyframes, flips } in order.
   function assemble(data, iterations) {
     const count = data.count;
+    const flightBeats = flightDuration(data);
     const length = iterations.length * count;
 
     const tracks = {};
@@ -284,7 +290,7 @@
       // The receiver of a leading pass doesn't wait, but is still where the keyframes say when it is thrown.
       const times = passes
         .filter((p) => p.jugglers.includes(name))
-        .map((p) => ({ t: p.t, wait: p.lead && p.jugglers[1] === name ? 0 : FLIGHT_BEATS }));
+        .map((p) => ({ t: p.t, wait: p.lead && p.jugglers[1] === name ? 0 : flightBeats }));
       if (!times.length) continue;
       const unrolled = [-length, 0, length]
         .flatMap((o) => times.map((x) => ({ t: x.t + o, wait: x.wait })))
@@ -435,6 +441,7 @@
 
   function init(container) {
     const data = JSON.parse(container.dataset.animation);
+    const flightBeats = flightDuration(data);
     const tl = buildTimeline(data);
     const labels = data.role_labels || {};
     const label = (role) => labels[role] || role;
@@ -463,7 +470,7 @@
     svg("path", { class: "juggle-anim__aim-head", d: "M0,0 L10,5 L0,10 Z" }, marker);
     const aims = [0, 1, 2, 3].map(() =>
       svg("line", { class: "juggle-anim__aim", "marker-end": `url(#${arrowId})` }, root));
-    const clubs = Array.from({ length: 4 * data.jugglers.length }, () => drawClub(root, shade));
+    const clubs = Array.from({ length: (flightBeats + 3) * data.jugglers.length }, () => drawClub(root, shade));
 
     const controls = document.createElement("div");
     controls.className = "juggle-anim__controls";
@@ -483,6 +490,16 @@
     let speed = 1;
     let playing = false;
     let last = 0;
+    let sceneListener = null;
+    let sceneFrame = null;
+
+    container.juggleAnim3D = {
+      data,
+      setListener(listener) {
+        sceneListener = listener;
+        if (listener) render();
+      },
+    };
 
     button("< Beat", "Previous beat", () => {
       pause();
@@ -526,13 +543,17 @@
 
     // heading: direction the club's head points; it spins end over end in the vertical plane along it.
     // tilt0/tilt1: how far the head is raised (degrees) when thrown and when caught.
-    function placeClub(club, start, end, heading, u, tilt0 = 0, tilt1 = 0) {
+    function placeClub(club, start, end, heading, u, tilt0 = 0, tilt1 = 0, height0 = 145, height1 = height0) {
       const x = start[0] + (end[0] - start[0]) * u;
       const y = start[1] + (end[1] - start[1]) * u;
       const scale = CLUB_SCALE * (1 + 0.3 * Math.sin(Math.PI * u));
-      const spin = ((tilt0 + (360 + tilt1 - tilt0) * u) * Math.PI) / 180;
+      const spin = ((tilt0 + (360 * flightBeats + tilt1 - tilt0) * u) * Math.PI) / 180;
       const along = Math.cos(spin);
       const up = Math.sin(spin);
+      if (sceneFrame) {
+        const height = height0 + (height1 - height0) * u + 180 * 4 * u * (1 - u) * ((flightBeats + CATCH_DELAY) / (1 + CATCH_DELAY)) ** 2;
+        sceneFrame.clubs.push({ x, y, height, heading, spin, flight: u });
+      }
       club.el.setAttribute("transform", `translate(${x} ${y}) rotate(${heading}) scale(${scale})`);
       club.side.setAttribute("transform", `scale(1 ${along})`);
       // The head is nearer the viewer when up > 0, so draw the sections from knob to head.
@@ -560,10 +581,9 @@
 
     // Where the partner's catching hand will be, roughly: just outside their shoulder.
     function catchPoint(name, beat) {
-      const side = sideAt(beat);
       const partner = passTo[name].get(mod(beat, tl.length));
-      const local = [-side * (CATCH_ARM.elbow + 5), -(ELBOW_FORWARD + FOREARM * 0.85)];
-      return toWorld(poseOf(partner, beat + FLIGHT_BEATS + CATCH_DELAY), local);
+      const local = [sideAt(beat + flightBeats) * (CATCH_ARM.elbow + 5), -(ELBOW_FORWARD + FOREARM * 0.85)];
+      return toWorld(poseOf(partner, beat + flightBeats + CATCH_DELAY), local);
     }
 
     // A passing forearm points straight at the catch point.
@@ -581,7 +601,7 @@
     }
 
     // A pass thrown on the beat before this hand's throw at `beat` is caught by this hand just after it.
-    const catchesPass = (name, beat) => passesAt(name, beat - 1);
+    const catchesPass = (name, beat) => passesAt(name, beat - flightBeats);
 
     // The arm swings from where its last throw went, out to the side to catch, then to where its next throw will go.
     function armAt(name, side, time) {
@@ -657,37 +677,47 @@
       return poseOf(name, time)[2] - side * armAt(name, side, time).angle;
     }
 
+    function heldHeight(name, side, time) {
+      return 115 + Math.sin(liftAt(time, side) * Math.PI / 4) * FOREARM
+        + HELD_OFFSET * Math.sin(armAt(name, side, time).tilt * Math.PI / 180);
+    }
+
     function placePass(club, from, to, beat, u) {
       const side = sideAt(beat);
+      const receiverSide = sideAt(beat + flightBeats);
       const start = heldAt(from, side, beat);
-      const end = heldAt(to, -side, beat + FLIGHT_BEATS + CATCH_DELAY);
+      const end = heldAt(to, receiverSide, beat + flightBeats + CATCH_DELAY);
       const heading = (Math.atan2(end[0] - start[0], start[1] - end[1]) * 180) / Math.PI;
-      const caught = beat + FLIGHT_BEATS + CATCH_DELAY;
+      const caught = beat + flightBeats + CATCH_DELAY;
       // Not drawn; scripts/generate_obsidian_animations.py uses it to follow each club.
-      club.el.hands = [`${from} ${side}`, `${to} ${-side}`, mod(beat, tl.length)];
-      placeClub(club, start, end, heading, u, armAt(from, side, beat).tilt, armAt(to, -side, caught).tilt);
+      club.el.hands = [`${from} ${side}`, `${to} ${receiverSide}`, mod(beat, tl.length)];
+      placeClub(club, start, end, heading, u, armAt(from, side, beat).tilt, armAt(to, receiverSide, caught).tilt,
+        heldHeight(from, side, beat), heldHeight(to, receiverSide, caught));
     }
 
     // A self travels with the juggler, so its path is worked out in the juggler's own frame.
     function placeSelf(club, name, beat, u) {
       const side = sideAt(beat);
-      const caught = beat + FLIGHT_BEATS + CATCH_DELAY;
+      const receiverSide = sideAt(beat + flightBeats);
+      const caught = beat + flightBeats + CATCH_DELAY;
       const from = heldLocal(name, side, beat);
-      const to = heldLocal(name, -side, caught);
+      const to = heldLocal(name, receiverSide, caught);
       const pose = poseOf(name, t);
       const point = toWorld(pose, [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u]);
       const thrownArm = armAt(name, side, beat);
-      const catchArm = armAt(name, -side, caught);
-      const turn = turnBetween(side * thrownArm.angle, -side * catchArm.angle, u);
-      club.el.hands = [`${name} ${side}`, `${name} ${-side}`, mod(beat, tl.length)];
-      placeClub(club, point, point, pose[2] - turn, u, thrownArm.tilt, catchArm.tilt);
+      const catchArm = armAt(name, receiverSide, caught);
+      const turn = turnBetween(side * thrownArm.angle, receiverSide * catchArm.angle, u);
+      club.el.hands = [`${name} ${side}`, `${name} ${receiverSide}`, mod(beat, tl.length)];
+      placeClub(club, point, point, pose[2] - turn, u, thrownArm.tilt, catchArm.tilt,
+        heldHeight(name, side, beat), heldHeight(name, receiverSide, caught));
     }
 
     // Between catching and throwing, a hand holds one club.
     function placeHeld(club, name, side) {
       const centre = heldAt(name, side, t);
       club.el.hands = [`${name} ${side}`];
-      placeClub(club, centre, centre, heldHeading(name, side, t), 0, armAt(name, side, t).tilt);
+      placeClub(club, centre, centre, heldHeading(name, side, t), 0, armAt(name, side, t).tilt, 0,
+        heldHeight(name, side, t));
     }
 
     function render() {
@@ -695,9 +725,18 @@
       const iterationIndex = Math.floor(beat / tl.count);
       const roleOf = {};
       for (const [role, name] of Object.entries(tl.iterations[iterationIndex].assign)) roleOf[name] = role;
+      sceneFrame = sceneListener ? { figures: [], clubs: [] } : null;
 
       for (const fig of figures) {
         const [x, y, facing] = poseOf(fig.name, t);
+        if (sceneFrame) {
+          sceneFrame.figures.push({
+            name: fig.name,
+            role: label(roleOf[fig.name]),
+            pose: [x, y, facing],
+            arms: [1, -1].map((side) => ({ side, ...armLocal(fig.name, side, t), lift: liftAt(t, side) })),
+          });
+        }
         fig.body.setAttribute("transform", `translate(${x} ${y}) rotate(${facing})`);
         moveArms(fig, t);
         fig.text.setAttribute("transform", `translate(${x} ${y})`);
@@ -706,8 +745,8 @@
 
       let used = 0;
       const take = () => (used < clubs.length ? clubs[used++] : null);
-      for (let b = Math.floor(t + EPS) - 1; b <= Math.floor(t + EPS); b++) {
-        const u = (t - b) / (FLIGHT_BEATS + CATCH_DELAY);
+      for (let b = Math.floor(t + EPS) - flightBeats; b <= Math.floor(t + EPS); b++) {
+        const u = (t - b) / (flightBeats + CATCH_DELAY);
         if (u >= 1) continue;
         const passing = new Set();
         for (const pass of tl.passes) {
@@ -748,7 +787,7 @@
           const line = aims[aimed++];
           if (!line) continue;
           const start = heldAt(from, sideAt(b), b);
-          const end = heldAt(to, -sideAt(b), b + FLIGHT_BEATS + CATCH_DELAY);
+          const end = heldAt(to, sideAt(b + flightBeats), b + flightBeats + CATCH_DELAY);
           line.setAttribute("x1", start[0]);
           line.setAttribute("y1", start[1]);
           line.setAttribute("x2", end[0]);
@@ -764,6 +803,8 @@
         const move = `Runner: ${tl.iterations[iterationIndex].label}`;
         if (moveName.textContent !== move) moveName.textContent = move;
       }
+      if (sceneListener) sceneListener(sceneFrame);
+      sceneFrame = null;
     }
 
     function tick(now) {
@@ -870,7 +911,7 @@
       const [j1, j2] = pass.jugglers;
       for (const [from, to] of [[j1, j2], [j2, j1]]) {
         const start = heldAt(from, side, pass.t);
-        const stop = heldAt(to, -side, pass.t + FLIGHT_BEATS + CATCH_DELAY);
+        const stop = heldAt(to, sideAt(pass.t + flightBeats), pass.t + flightBeats + CATCH_DELAY);
         svg("line", {
           class: "juggle-anim__aim",
           x1: start[0], y1: start[1], x2: stop[0], y2: stop[1],

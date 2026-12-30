@@ -22,6 +22,7 @@ Juggling Vault uses the following software:
 | [PyYAML](https://pyyaml.org/) | [MIT](https://github.com/yaml/pyyaml/blob/main/LICENSE) | Animation and front-matter processing |
 | [pytest](https://pytest.org/) | [MIT](https://github.com/pytest-dev/pytest/blob/main/LICENSE) | Test runner |
 | [Playwright](https://playwright.dev/) | [Apache License 2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) | Browser tests |
+| [Three.js](https://threejs.org/) | [MIT](javascripts/three.LICENSE.txt) | 3D animation renderer and orbit controls |
 | [Font Awesome Free](https://fontawesome.com/) | Icons: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); fonts: [SIL OFL 1.1](https://scripts.sil.org/OFL); code: [MIT](https://opensource.org/license/mit) | Icons bundled with the Material theme |
 
 Third-party components remain subject to their respective licenses. Their trademarks and logos belong to their respective owners.

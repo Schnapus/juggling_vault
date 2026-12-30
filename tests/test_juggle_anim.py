@@ -4,6 +4,7 @@ Every frame of every pattern's animation is compared with a stored hash.
 Run `pytest --update-snapshots` to accept intended changes.
 """
 
+import base64
 import hashlib
 import html
 import json
@@ -13,6 +14,8 @@ from pathlib import Path
 import pytest
 import yaml
 from mkdocs.utils.meta import get_data
+
+from scripts.generate_obsidian_animations import RECORD_CYCLE as RECORD_EXPORT_CYCLE, follow_clubs
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -135,6 +138,137 @@ def test_speed_selector_includes_quarter_speed(browser):
     finally:
         page.close()
     assert "0.25" in result
+
+
+def test_two_beat_flights_keep_four_clubs_and_catch_in_throwing_hand(browser):
+    data = load_animation("brunos_nightmare_1_count_early_turn")
+    data["flight_beats"] = 2
+    page = open_player(browser, data)
+    try:
+        frames = page.evaluate("""
+        () => {
+          const container = document.querySelector('.juggle-anim');
+          const capture = () => [...container.querySelectorAll('.juggle-anim__club')]
+            .filter((club) => club.style.display !== 'none')
+            .map((club) => club.hands);
+          const frames = [capture()];
+          [...container.querySelectorAll('button')].find((button) => button.textContent === 'Play').click();
+          for (let time = 500; time <= 4000; time += 500) {
+            window.__frame(time);
+            frames.push(capture());
+          }
+          return frames;
+        }
+        """)
+    finally:
+        page.close()
+    for clubs in frames:
+        assert len(clubs) == 4 * len(data["jugglers"])
+        for hands in clubs:
+            if len(hands) == 3:
+                assert hands[0].rsplit(" ", 1)[-1] == hands[1].rsplit(" ", 1)[-1]
+
+
+def test_two_beat_flights_have_a_higher_3d_arc(browser):
+    data = load_animation("brunos_nightmare_1_count_early_turn")
+    heights = []
+    for flight_beats in (1, 2):
+        data["flight_beats"] = flight_beats
+        page = open_player(browser, data)
+        try:
+            heights.append(page.evaluate("""
+            () => {
+              const container = document.querySelector('.juggle-anim');
+              let frame;
+              container.juggleAnim3D.setListener((value) => { frame = value; });
+              [...container.querySelectorAll('button')].find((button) => button.textContent === 'Play').click();
+              window.__frame(1000);
+              return Math.max(...frame.clubs.map((club) => club.height));
+            }
+            """))
+        finally:
+            page.close()
+    assert heights[1] > heights[0] * 1.5
+
+
+def test_two_beat_flights_can_be_followed_by_svg_exporter(browser):
+    data = load_animation("brunos_nightmare_1_count_early_turn")
+    data["flight_beats"] = 2
+    page = open_player(browser, data)
+    try:
+        cycle = page.evaluate(RECORD_EXPORT_CYCLE, {"step": 0.25, "maxBeats": MAX_BEATS})
+    finally:
+        page.close()
+    assert cycle is not None
+    assert len(follow_clubs(cycle["clubs"])) == len(cycle["frames"])
+
+
+@pytest.mark.parametrize("flight_beats", [1, 2])
+@pytest.mark.parametrize("viewport", [{"width": 1200, "height": 800}, {"width": 375, "height": 700}])
+def test_3d_view_camera_and_beat_controls(browser, viewport, flight_beats):
+    data = load_animation("brunos_nightmare_1_count_early_turn")
+    data["flight_beats"] = flight_beats
+    page = browser.new_page(viewport=viewport)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    assets = DOCS / "javascripts"
+
+    def serve_module(route):
+        name = route.request.url.rsplit("/", 1)[-1]
+        route.fulfill(
+            content_type="text/javascript",
+            headers={"Access-Control-Allow-Origin": "*"},
+            body=(assets / name).read_bytes(),
+        )
+
+    try:
+        page.route("https://player.test/**", serve_module)
+        page.set_content(
+            f'<div class="juggle-anim" data-animation="{html.escape(json.dumps(data))}"></div>'
+        )
+        page.add_style_tag(content=(DOCS / "stylesheets" / "juggle-anim.css").read_text(encoding="utf-8"))
+        page.add_script_tag(content=FAKE_CLOCK)
+        page.add_script_tag(content=SCRIPT)
+        page.add_script_tag(url="https://player.test/juggle-anim-3d.js", type="module")
+        page.get_by_role("button", name="3D view").click()
+        canvas = page.locator(".juggle-anim__scene")
+        assert canvas.is_visible()
+        assert not page.locator(".juggle-anim > svg").is_visible()
+        assert canvas.bounding_box()["width"] <= viewport["width"]
+        first = canvas.screenshot()
+        colors = page.evaluate("""
+        async (encoded) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${encoded}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d');
+          context.drawImage(image, 0, 0);
+          const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          const colors = new Set();
+          for (let index = 0; index < pixels.length; index += 160) {
+            colors.add(`${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`);
+          }
+          return colors.size;
+        }
+        """, base64.b64encode(first).decode("ascii"))
+        assert colors > 20
+        canvas.focus()
+        page.keyboard.press("ArrowRight")
+        rotated = canvas.screenshot()
+        assert rotated != first
+        page.get_by_role("button", name="Beat >").click()
+        assert canvas.screenshot() != rotated
+        page.get_by_role("button", name="Top view").click()
+        assert not canvas.is_visible(), canvas.evaluate(
+            "element => ({hidden: element.hidden, display: getComputedStyle(element).display, html: element.outerHTML.slice(0, 300)})"
+        )
+        assert page.locator(".juggle-anim > svg").is_visible()
+        assert not errors
+    finally:
+        page.close()
 
 
 def check_snapshot(file, actual, update_snapshots):
