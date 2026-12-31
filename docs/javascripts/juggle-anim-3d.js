@@ -16,7 +16,18 @@ function init(container) {
   toggle.setAttribute("aria-pressed", "false");
   controls.insertBefore(toggle, controls.querySelector(".juggle-anim__status"));
 
+  const perspective = document.createElement("select");
+  perspective.setAttribute("aria-label", "3D perspective");
+  perspective.title = "3D perspective";
+  perspective.add(new Option("Orbit view", ""));
+  for (const juggler of data.jugglers) {
+    perspective.add(new Option(`${juggler.name}'s view`, juggler.name));
+  }
+  perspective.hidden = true;
+  controls.insertBefore(perspective, controls.querySelector(".juggle-anim__status"));
+
   let view = null;
+  perspective.addEventListener("change", () => view.setPerspective(perspective.value));
   toggle.addEventListener("click", () => {
     if (!view) {
       try {
@@ -35,6 +46,7 @@ function init(container) {
     svg.style.display = active ? "none" : "";
     view.canvas.hidden = !active;
     view.canvas.style.display = active ? "block" : "none";
+    perspective.hidden = !active;
     player.setListener(active ? view.update : null);
     if (active) view.resize();
   });
@@ -66,6 +78,7 @@ function createView(container, data, svg) {
   orbit.update();
   orbit.addEventListener("change", () => renderer.render(scene, camera));
   renderer.domElement.addEventListener("keydown", (event) => {
+    if (!orbit.enabled) return;
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (!directions[event.key]) return;
     event.preventDefault();
@@ -129,6 +142,9 @@ function createView(container, data, svg) {
     new THREE.Vector2(11, 25), new THREE.Vector2(8, 34), new THREE.Vector2(3, 37),
   ], 16);
   const clubs = [];
+  let perspective = "";
+  let lastFrame = null;
+  let orbitPosition = null;
   function world(pose, point, height) {
     const angle = pose[2] * Math.PI / 180;
     return new THREE.Vector3(
@@ -138,10 +154,16 @@ function createView(container, data, svg) {
     );
   }
   function update(frame) {
+    lastFrame = frame;
     for (const figure of frame.figures) {
       const model = figures.get(figure.name);
       const pose = figure.pose;
+      model.head.visible = figure.name !== perspective;
       model.head.position.copy(world(pose, [0, 0], 190));
+      if (figure.name === perspective) {
+        camera.position.copy(world(pose, [0, -15], 190));
+        camera.lookAt(world(pose, [0, -115], 190));
+      }
       segment(model.torso, world(pose, [0, 0], 85), world(pose, [0, 0], 160));
       for (let index = 0; index < 2; index++) {
         const side = index ? -1 : 1;
@@ -170,6 +192,22 @@ function createView(container, data, svg) {
     for (let index = frame.clubs.length; index < clubs.length; index++) clubs[index].visible = false;
     renderer.render(scene, camera);
   }
+  function setPerspective(name) {
+    if (!perspective && name) orbitPosition = camera.position.clone();
+    perspective = name;
+    orbit.enabled = !name;
+    camera.fov = name ? 75 : 42;
+    camera.updateProjectionMatrix();
+    renderer.domElement.setAttribute("aria-label", name
+      ? `3D animation from ${name}'s perspective.`
+      : "3D animation of the pattern. Use arrow keys to rotate the view.");
+    renderer.domElement.title = name ? `${name}'s perspective` : "Drag or use arrow keys to rotate; scroll to zoom";
+    if (!name && orbitPosition) {
+      camera.position.copy(orbitPosition);
+      orbit.update();
+    }
+    if (lastFrame) update(lastFrame);
+  }
   function resize() {
     const width = renderer.domElement.clientWidth;
     const height = renderer.domElement.clientHeight;
@@ -180,7 +218,7 @@ function createView(container, data, svg) {
     renderer.render(scene, camera);
   }
   new ResizeObserver(resize).observe(renderer.domElement);
-  return { canvas: renderer.domElement, update, resize };
+  return { canvas: renderer.domElement, update, resize, setPerspective };
 }
 
 document.querySelectorAll(".juggle-anim[data-animation]").forEach(init);

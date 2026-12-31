@@ -239,7 +239,7 @@ def test_3d_view_camera_and_beat_controls(browser, viewport, flight_beats):
         assert not page.locator(".juggle-anim > svg").is_visible()
         assert canvas.bounding_box()["width"] <= viewport["width"]
         first = canvas.screenshot()
-        colors = page.evaluate("""
+        count_colors = """
         async (encoded) => {
           const image = new Image();
           image.src = `data:image/png;base64,${encoded}`;
@@ -256,18 +256,39 @@ def test_3d_view_camera_and_beat_controls(browser, viewport, flight_beats):
           }
           return colors.size;
         }
-        """, base64.b64encode(first).decode("ascii"))
+        """
+        colors = page.evaluate(count_colors, base64.b64encode(first).decode("ascii"))
         assert colors > 20
         canvas.focus()
         page.keyboard.press("ArrowRight")
         rotated = canvas.screenshot()
         assert rotated != first
+        perspective = page.get_by_role("combobox", name="3D perspective")
+        assert perspective.is_visible()
+        assert perspective.locator("option").all_text_contents() == [
+            "Orbit view", *[f"{juggler['name']}'s view" for juggler in data["jugglers"]]
+        ]
+        perspective.select_option(data["jugglers"][0]["name"])
+        first_person = canvas.screenshot()
+        assert first_person != rotated
+        assert page.evaluate(count_colors, base64.b64encode(first_person).decode("ascii")) > 20
+        assert data["jugglers"][0]["name"] in canvas.get_attribute("aria-label")
+        perspective.select_option(data["jugglers"][1]["name"])
+        second_person = canvas.screenshot()
+        assert second_person != first_person
         page.get_by_role("button", name="Beat >").click()
-        assert canvas.screenshot() != rotated
+        assert canvas.screenshot() != second_person
+        perspective.select_option("")
+        assert "arrow keys" in canvas.get_attribute("aria-label")
+        orbit = canvas.screenshot()
+        canvas.focus()
+        page.keyboard.press("ArrowRight")
+        assert canvas.screenshot() != orbit
         page.get_by_role("button", name="Top view").click()
         assert not canvas.is_visible(), canvas.evaluate(
             "element => ({hidden: element.hidden, display: getComputedStyle(element).display, html: element.outerHTML.slice(0, 300)})"
         )
+        assert not perspective.is_visible()
         assert page.locator(".juggle-anim > svg").is_visible()
         assert not errors
     finally:
