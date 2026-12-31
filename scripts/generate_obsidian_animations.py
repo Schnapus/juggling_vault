@@ -25,6 +25,7 @@ ET.register_namespace("", SVG_NS)
 
 STEP_BEATS = 1 / 4
 MAX_BEATS = 1000
+BEAT_DURATION_SECONDS = 0.6
 
 FAKE_CLOCK = """
 Object.defineProperty(performance, "now", { value: () => 0 });
@@ -47,7 +48,7 @@ RECORD_CYCLE = """
   [...container.querySelectorAll("button")].find((b) => b.textContent === "Play").click();
   for (let k = 1; k * step <= maxBeats; k++) {
     const beats = k * step;
-    window.__frame(beats * 1000);
+    window.__frame(beats * 600);
     record();
     if (Number.isInteger(beats) && status.textContent === initialStatus) {
       return { frames, clubs, beats };
@@ -165,7 +166,7 @@ def build_animated_svg(frames, clubs, cycle_beats, width, height, speed=1):
     structure = [node.tag for node in nodes[0]]
     if any([node.tag for node in frame] != structure for frame in nodes[1:]):
         raise ValueError("animation frames have inconsistent SVG structures")
-    duration = cycle_beats / speed
+    duration = cycle_beats * BEAT_DURATION_SECONDS / speed
 
     root = first
     root.set("width", str(width))
@@ -297,7 +298,7 @@ def generate(browser, slug, speed):
     )
     output = PATTERNS_DIR / slug / "animation.svg"
     output.write_text(svg, encoding="utf-8")
-    print(f"{slug}: {result['beats'] / speed:g} s loop, {output.stat().st_size:,} bytes")
+    print(f"{slug}: {result['beats'] * BEAT_DURATION_SECONDS / speed:g} s loop, {output.stat().st_size:,} bytes")
 
 
 def main():
@@ -306,7 +307,7 @@ def main():
     parser.add_argument("slugs", nargs="*", help="pattern slugs to generate (default: all)")
     parser.add_argument(
         "--speed", type=float, default=1,
-        help="playback speed; 1 is one beat per second, 0.5 is half as fast (default: 1)",
+        help="playback speed; 1 is 100 beats per minute, 0.5 is half as fast (default: 1)",
     )
     args = parser.parse_args()
     if not 0 < args.speed < float("inf"):

@@ -58,8 +58,8 @@ RECORD_CYCLE = """
   [...container.querySelectorAll("button")].find((b) => b.textContent === "Play").click();
   for (let k = 1; k * step <= maxBeats; k++) {
     const beats = k * step;
-    // At 1x speed one beat takes one second.
-    window.__frame(beats * 1000);
+    // At 1x speed one beat takes 600 milliseconds.
+    window.__frame(beats * 600);
     if (Number.isInteger(beats) && status.textContent === "Beat 1, iteration 1") return frames;
     frames.push(frame());
   }
@@ -143,6 +143,18 @@ def test_speed_selector_includes_quarter_speed(browser):
     assert "0.25" in result
 
 
+@pytest.mark.parametrize("speed, expected_beat", [("0.5", 1), ("1", 2), ("2", 3)])
+def test_playback_speed_uses_100_bpm_baseline(browser, speed, expected_beat):
+    page = open_player(browser, load_animation("brunos_nightmare_7_count_early_turn"))
+    try:
+        page.locator("select").select_option(speed)
+        page.get_by_role("button", name="Play").click()
+        page.evaluate("window.__frame(600)")
+        assert page.locator(".juggle-anim__status").inner_text() == f"Beat {expected_beat}, iteration 1"
+    finally:
+        page.close()
+
+
 def test_two_beat_flights_keep_four_clubs_and_catch_in_throwing_hand(browser):
     data = load_animation("brunos_nightmare_1_count_early_turn")
     data["flight_beats"] = 2
@@ -185,7 +197,7 @@ def test_two_beat_flights_have_a_higher_3d_arc(browser):
               let frame;
               container.juggleAnim3D.setListener((value) => { frame = value; });
               [...container.querySelectorAll('button')].find((button) => button.textContent === 'Play').click();
-              window.__frame(1000);
+              window.__frame(600);
               return Math.max(...frame.clubs.map((club) => club.height));
             }
             """))

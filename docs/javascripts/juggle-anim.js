@@ -25,6 +25,7 @@
   const FLIGHT_BEATS = 1;
   const CLUB_SCALE = 0.75;
   const HELD_OFFSET = 30 * CLUB_SCALE;
+  const BEAT_DURATION_MS = 600;
   const SPEEDS = [0.25, 0.5, 1, 2, 3];
   const EPS = 1e-6;
   // Still diagrams: path sampling step (beats) and the smallest turn (degrees) worth drawing.
@@ -812,7 +813,7 @@
 
     function tick(now) {
       if (!playing) return;
-      t = mod(t + ((now - last) / 1000) * speed, tl.length);
+      t = mod(t + ((now - last) / BEAT_DURATION_MS) * speed, tl.length);
       last = now;
       render();
       requestAnimationFrame(tick);

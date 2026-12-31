@@ -98,7 +98,7 @@ Obsidian cannot run the website's JavaScript animation player. Generate a standa
 .venv\Scripts\python scripts\generate_obsidian_animations.py
 ```
 
-The SVGs are generated locally and ignored by Git. Regenerate them after changing animation data or the animation player. You can also pass one or more pattern slugs to generate only selected animations. An SVG shown as an image has no speed control, so the speed is set when it is generated: one beat per second by default, or for example half that with `--speed 0.5`.
+The SVGs are generated locally and ignored by Git. Regenerate them after changing animation data or the animation player. You can also pass one or more pattern slugs to generate only selected animations. An SVG shown as an image has no speed control, so the speed is set when it is generated: 100 beats per minute by default, or for example half that with `--speed 0.5`.
 
 To run the tests locally (after [Setup](#setup)):
 

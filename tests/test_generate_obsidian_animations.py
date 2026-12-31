@@ -3,6 +3,8 @@
 
 import xml.etree.ElementTree as ET
 
+import pytest
+
 from scripts.generate_obsidian_animations import SVG_NS, build_animated_svg, follow_clubs
 
 
@@ -32,7 +34,7 @@ def test_generated_svg_animates_positions_and_labels(browser):
     markup = build_animated_svg(FRAMES, [[]] * 5, 1, 100, 100, speed=0.5)
     root = ET.fromstring(markup)
     assert len(root.findall(".//{*}animateTransform")) >= 2
-    assert {a.get("dur") for a in root.iter() if a.get("dur")} == {"2s"}
+    assert {a.get("dur") for a in root.iter() if a.get("dur")} == {"1.2s"}
 
     page = browser.new_page()
     try:
@@ -43,7 +45,7 @@ def test_generated_svg_animates_positions_and_labels(browser):
           const group = svg.querySelector("g");
           const rect = group.querySelector("rect");
           svg.pauseAnimations();
-          return [0, 0.5, 1.5].map((time) => {
+          return [0, 0.36, 0.96].map((time) => {
             svg.setCurrentTime(time);
             const shown = [...svg.querySelectorAll("text")].filter((t) => getComputedStyle(t).display !== "none");
             return [rect.x.animVal.value, shown.map((t) => t.textContent)];
@@ -52,4 +54,5 @@ def test_generated_svg_animates_positions_and_labels(browser):
         """)
     finally:
         page.close()
-    assert states == [[0, ["Feeder"]], [10, ["FeedeeA"]], [30, ["Feeder"]]]
+    assert [state[0] for state in states] == pytest.approx([0, 12, 24], abs=0.001)
+    assert [state[1] for state in states] == [["Feeder"], ["FeedeeA"], ["Feeder"]]
