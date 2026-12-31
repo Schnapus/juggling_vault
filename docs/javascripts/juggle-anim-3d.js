@@ -145,6 +145,13 @@ function createView(container, data, svg) {
   let perspective = "";
   let lastFrame = null;
   let orbitPosition = null;
+  function updateProjection() {
+    const halfFieldOfView = data.flight_beats === 2 ? 60 : 52.5;
+    camera.fov = perspective
+      ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(halfFieldOfView)) / camera.aspect))
+      : 42;
+    camera.updateProjectionMatrix();
+  }
   function world(pose, point, height) {
     const angle = pose[2] * Math.PI / 180;
     return new THREE.Vector3(
@@ -196,8 +203,8 @@ function createView(container, data, svg) {
     if (!perspective && name) orbitPosition = camera.position.clone();
     perspective = name;
     orbit.enabled = !name;
-    camera.fov = name ? 75 : 42;
-    camera.updateProjectionMatrix();
+    renderer.domElement.classList.toggle("juggle-anim__scene--first-person", Boolean(name) && data.flight_beats !== 2);
+    resize();
     renderer.domElement.setAttribute("aria-label", name
       ? `3D animation from ${name}'s perspective.`
       : "3D animation of the pattern. Use arrow keys to rotate the view.");
@@ -213,7 +220,7 @@ function createView(container, data, svg) {
     const height = renderer.domElement.clientHeight;
     if (!width || !height) return;
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    updateProjection();
     renderer.setSize(width, height, false);
     renderer.render(scene, camera);
   }

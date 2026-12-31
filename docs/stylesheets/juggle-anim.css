@@ -28,6 +28,11 @@
   display: none;
 }
 
+.juggle-anim__scene--first-person {
+  height: min(40vh, 360px);
+  min-height: 200px;
+}
+
 .juggle-anim__floor {
   fill: var(--md-default-bg-color);
   stroke: var(--md-default-fg-color--lighter);

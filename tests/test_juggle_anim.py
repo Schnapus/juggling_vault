@@ -268,10 +268,42 @@ def test_3d_view_camera_and_beat_controls(browser, viewport, flight_beats):
         assert perspective.locator("option").all_text_contents() == [
             "Orbit view", *[f"{juggler['name']}'s view" for juggler in data["jugglers"]]
         ]
+        orbit_height = canvas.bounding_box()["height"]
         perspective.select_option(data["jugglers"][0]["name"])
         first_person = canvas.screenshot()
+        first_person_height = canvas.bounding_box()["height"]
+        assert first_person_height < orbit_height if flight_beats == 1 else first_person_height == orbit_height
         assert first_person != rotated
         assert page.evaluate(count_colors, base64.b64encode(first_person).decode("ascii")) > 20
+        count_jugglers = """
+    async (encoded) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${encoded}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let green = 0;
+        let yellow = 0;
+        for (let index = 0; index < pixels.length; index += 4) {
+            const [red, greenChannel, blue] = pixels.slice(index, index + 3);
+            if (greenChannel > 1.25 * red && greenChannel > 1.25 * blue) green++;
+            if (red > 80 && greenChannel > 80 && blue < 0.65 * Math.min(red, greenChannel)) yellow++;
+        }
+        return { green, yellow };
+    }
+    """
+        visible_jugglers = page.evaluate(count_jugglers, base64.b64encode(first_person).decode("ascii"))
+        for _ in range(3):
+            if visible_jugglers["green"] > 10 and visible_jugglers["yellow"] > 10:
+                break
+            page.get_by_role("button", name="Beat >").click()
+            visible_jugglers = page.evaluate(count_jugglers, base64.b64encode(canvas.screenshot()).decode("ascii"))
+        assert visible_jugglers["green"] > 10
+        assert visible_jugglers["yellow"] > 10
         assert data["jugglers"][0]["name"] in canvas.get_attribute("aria-label")
         perspective.select_option(data["jugglers"][1]["name"])
         second_person = canvas.screenshot()
@@ -279,6 +311,7 @@ def test_3d_view_camera_and_beat_controls(browser, viewport, flight_beats):
         page.get_by_role("button", name="Beat >").click()
         assert canvas.screenshot() != second_person
         perspective.select_option("")
+        assert canvas.bounding_box()["height"] == orbit_height
         assert "arrow keys" in canvas.get_attribute("aria-label")
         orbit = canvas.screenshot()
         canvas.focus()
