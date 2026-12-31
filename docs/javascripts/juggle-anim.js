@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Matthew Thornley
+// SPDX-License-Identifier: MIT
+
 // Top-down animation player for passing patterns. Data comes from animation.yml via hooks/pattern_meta.py.
 (function () {
   "use strict";

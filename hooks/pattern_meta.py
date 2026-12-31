@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Matthew Thornley
+# SPDX-License-Identifier: MIT
+
 """MkDocs hook: shows pattern front matter on pattern pages and builds the pattern index."""
 
 import html

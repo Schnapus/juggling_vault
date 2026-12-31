@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Matthew Thornley
+# SPDX-License-Identifier: MIT
+
 import xml.etree.ElementTree as ET
 
 from scripts.generate_obsidian_animations import SVG_NS, build_animated_svg, follow_clubs

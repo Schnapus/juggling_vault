@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Matthew Thornley
+// SPDX-License-Identifier: MIT
+
 import * as THREE from "./three.module.min.js";
 import { OrbitControls } from "./OrbitControls.js";
 

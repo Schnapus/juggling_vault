@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Matthew Thornley
+# SPDX-License-Identifier: MIT
+
 """Generate local, animated SVG fallbacks for viewing pattern pages in Obsidian."""
 
 import argparse

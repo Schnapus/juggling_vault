@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Matthew Thornley
+# SPDX-License-Identifier: MIT
+
 import pytest
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright

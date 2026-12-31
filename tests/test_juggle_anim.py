@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Matthew Thornley
+# SPDX-License-Identifier: MIT
+
 """Snapshot tests for docs/javascripts/juggle-anim.js.
 
 Every frame of every pattern's animation is compared with a stored hash.
