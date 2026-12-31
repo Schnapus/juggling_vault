@@ -113,16 +113,7 @@ function createView(container, data, svg) {
   }
   for (const juggler of data.jugglers) {
     const material = new THREE.MeshStandardMaterial({ color: juggler.color, roughness: 0.7 });
-    const labelCanvas = document.createElement("canvas");
-    labelCanvas.width = 512;
-    labelCanvas.height = 96;
-    const labelTexture = new THREE.CanvasTexture(labelCanvas);
-    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, depthTest: false }));
-    label.scale.set(150, 28, 1);
-    label.renderOrder = 1;
-    scene.add(label);
     figures.set(juggler.name, {
-      label, labelCanvas, labelTexture, role: null,
       head: ball(material, 25),
       torso: limb(material, 20),
       legs: [limb(dark, 8), limb(dark, 8)],
@@ -147,21 +138,6 @@ function createView(container, data, svg) {
     for (const figure of frame.figures) {
       const model = figures.get(figure.name);
       const pose = figure.pose;
-      if (model.role !== figure.role) {
-        model.role = figure.role;
-        const context = model.labelCanvas.getContext("2d");
-        context.clearRect(0, 0, model.labelCanvas.width, model.labelCanvas.height);
-        context.font = "bold 42px sans-serif";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.lineWidth = 6;
-        context.strokeStyle = "white";
-        context.strokeText(figure.role, 256, 48, 500);
-        context.fillStyle = "#222";
-        context.fillText(figure.role, 256, 48, 500);
-        model.labelTexture.needsUpdate = true;
-      }
-      model.label.position.copy(world(pose, [0, 0], 235));
       model.head.position.copy(world(pose, [0, 0], 190));
       segment(model.torso, world(pose, [0, 0], 85), world(pose, [0, 0], 160));
       for (let index = 0; index < 2; index++) {
